@@ -267,38 +267,63 @@ export default function Footer({
               </div>
             </div>
 
-            {(navigation?.menus.footer && navigation.menus.footer.length > 0
-              ? navigation.menus.footer.map((group) => ({
-                  id: group.id,
-                  title: group.label,
-                  links: group.children.length > 0 ? group.children : [{ label: group.label, href: group.href }],
-                }))
-              : [
-                  {
-                    title: 'Chính sách khách hàng',
-                    id: 'footer-policies',
-                    links: [
-                      { label: 'Chính sách bảo hành', href: '/chinh-sach-bao-hanh' },
-                      { label: 'Đổi trả & hoàn tiền', href: '/chinh-sach-doi-tra' },
-                      { label: 'Vận chuyển & giao nhận', href: '/chinh-sach-van-chuyen' },
-                      { label: 'Bảo vệ thông tin cá nhân', href: '/chinh-sach-bao-mat' },
-                      { label: 'Điều khoản mua hàng', href: '/dieu-khoan-mua-hang' },
-                    ],
-                  },
-                  {
-                    title: 'Về CitiLap',
-                    id: 'footer-about',
-                    links: [
-                      { label: 'Giới thiệu CitiLap', href: '/gioi-thieu' },
-                      { label: 'Hệ thống cửa hàng', href: '/he-thong-cua-hang' },
-                      { label: 'Liên hệ CitiLap', href: '/lien-he' },
-                      { label: 'Hướng dẫn đặt hàng', href: '/huong-dan-mua-hang' },
-                      { label: 'Tra cứu đơn hàng', href: '/order-tracking' },
-                      { label: 'Câu hỏi thường gặp', href: '/cau-hoi-thuong-gap' },
-                    ],
-                  },
-                ]
-            ).map((group) => (
+            {(() => {
+              const mandatoryPolicyLinks = [
+                { label: 'Chính sách bảo mật', href: '/chinh-sach-bao-mat' },
+                { label: 'Tiếp nhận & giải quyết khiếu nại', href: '/giai-quyet-khieu-nai' },
+                { label: 'Chính sách giá', href: '/chinh-sach-gia' },
+                { label: 'Chính sách thanh toán', href: '/chinh-sach-thanh-toan' },
+                { label: 'Điều kiện & hạn chế cung cấp', href: '/dieu-khoan-mua-hang' },
+                { label: 'Giao hàng & vận chuyển', href: '/chinh-sach-van-chuyen' },
+                { label: 'Đổi trả & hoàn tiền', href: '/chinh-sach-doi-tra' },
+                { label: 'Chính sách bảo hành', href: '/chinh-sach-bao-hanh' },
+                { label: 'Hình thức hỗ trợ trực tuyến', href: '/ho-tro-truc-tuyen' },
+              ];
+
+              const groups =
+                navigation?.menus.footer && navigation.menus.footer.length > 0
+                  ? navigation.menus.footer.map((group, idx) => {
+                      const baseLinks =
+                        group.children.length > 0
+                          ? group.children
+                          : [{ label: group.label, href: group.href }];
+                      if (idx === 0) {
+                        const existingHrefs = new Set(baseLinks.map((l) => l.href));
+                        const missing = mandatoryPolicyLinks.filter((m) => !existingHrefs.has(m.href));
+                        return {
+                          id: group.id,
+                          title: group.label,
+                          links: [...baseLinks, ...missing],
+                        };
+                      }
+                      return {
+                        id: group.id,
+                        title: group.label,
+                        links: baseLinks,
+                      };
+                    })
+                  : [
+                      {
+                        title: 'Chính sách & Quy định',
+                        id: 'footer-policies',
+                        links: mandatoryPolicyLinks,
+                      },
+                      {
+                        title: 'Về CitiLap',
+                        id: 'footer-about',
+                        links: [
+                          { label: 'Giới thiệu CitiLap', href: '/gioi-thieu' },
+                          { label: 'Hệ thống cửa hàng', href: '/he-thong-cua-hang' },
+                          { label: 'Liên hệ CitiLap', href: '/lien-he' },
+                          { label: 'Hướng dẫn đặt hàng', href: '/huong-dan-mua-hang' },
+                          { label: 'Tra cứu đơn hàng', href: '/order-tracking' },
+                          { label: 'Câu hỏi thường gặp', href: '/cau-hoi-thuong-gap' },
+                        ],
+                      },
+                    ];
+
+              return groups;
+            })().map((group) => (
               <div key={group.id} className="col-span-1">
                 <h3 className="mb-2 md:mb-3 text-[13px] md:text-[16px] font-bold uppercase tracking-wide text-white">{group.title}</h3>
                 <ul className="space-y-0.5 text-[12px] md:text-[14px] text-gray-300">

@@ -8,6 +8,10 @@ import {
   HelpCircle,
   Phone,
   ChevronRight,
+  BadgeDollarSign,
+  CreditCard,
+  MessageSquareWarning,
+  Headphones,
 } from "lucide-react";
 import { businessProfile } from "@/config/business-profile";
 import { getStorefrontSettings } from "@/server/services/storefront-cms.service";
@@ -20,18 +24,41 @@ export interface PolicyNavItem {
 }
 
 export const policyNavItems: PolicyNavItem[] = [
-  { slug: "cau-hoi-thuong-gap", href: "/cau-hoi-thuong-gap", title: "Câu hỏi thường gặp", icon: HelpCircle },
   {
-    slug: "huong-dan-mua-hang",
-    href: "/huong-dan-mua-hang",
-    title: "Hướng dẫn mua hàng",
-    icon: HelpCircle,
+    slug: "chinh-sach-bao-mat",
+    href: "/chinh-sach-bao-mat",
+    title: "Chính sách bảo mật thông tin",
+    icon: Lock,
   },
   {
-    slug: "chinh-sach-bao-hanh",
-    href: "/chinh-sach-bao-hanh",
-    title: "Chính sách bảo hành",
-    icon: ShieldCheck,
+    slug: "giai-quyet-khieu-nai",
+    href: "/giai-quyet-khieu-nai",
+    title: "Tiếp nhận & giải quyết khiếu nại",
+    icon: MessageSquareWarning,
+  },
+  {
+    slug: "chinh-sach-gia",
+    href: "/chinh-sach-gia",
+    title: "Chính sách giá",
+    icon: BadgeDollarSign,
+  },
+  {
+    slug: "chinh-sach-thanh-toan",
+    href: "/chinh-sach-thanh-toan",
+    title: "Chính sách thanh toán",
+    icon: CreditCard,
+  },
+  {
+    slug: "dieu-khoan-mua-hang",
+    href: "/dieu-khoan-mua-hang",
+    title: "Điều kiện & hạn chế cung cấp",
+    icon: FileText,
+  },
+  {
+    slug: "chinh-sach-van-chuyen",
+    href: "/chinh-sach-van-chuyen",
+    title: "Chính sách giao hàng",
+    icon: Truck,
   },
   {
     slug: "chinh-sach-doi-tra",
@@ -40,23 +67,24 @@ export const policyNavItems: PolicyNavItem[] = [
     icon: RefreshCw,
   },
   {
-    slug: "chinh-sach-van-chuyen",
-    href: "/chinh-sach-van-chuyen",
-    title: "Chính sách vận chuyển",
-    icon: Truck,
+    slug: "chinh-sach-bao-hanh",
+    href: "/chinh-sach-bao-hanh",
+    title: "Chính sách bảo hành",
+    icon: ShieldCheck,
   },
   {
-    slug: "dieu-khoan-mua-hang",
-    href: "/dieu-khoan-mua-hang",
-    title: "Điều khoản mua hàng",
-    icon: FileText,
+    slug: "ho-tro-truc-tuyen",
+    href: "/ho-tro-truc-tuyen",
+    title: "Hình thức hỗ trợ trực tuyến",
+    icon: Headphones,
   },
   {
-    slug: "chinh-sach-bao-mat",
-    href: "/chinh-sach-bao-mat",
-    title: "Chính sách bảo mật thông tin",
-    icon: Lock,
+    slug: "huong-dan-mua-hang",
+    href: "/huong-dan-mua-hang",
+    title: "Hướng dẫn mua hàng",
+    icon: HelpCircle,
   },
+  { slug: "cau-hoi-thuong-gap", href: "/cau-hoi-thuong-gap", title: "Câu hỏi thường gặp", icon: HelpCircle },
 ];
 
 interface PolicyLayoutProps {
