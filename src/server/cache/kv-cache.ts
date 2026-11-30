@@ -1,12 +1,13 @@
 /**
- * Small Workers-KV cache for public (storefront) reads.
+ * Lightweight edge cache for public (storefront) reads.
  *
  * - Keys carry the build id, so cached data/HTML can never outlive the deploy that produced it
  *   (cached HTML references hashed chunk file names).
- * - Keys also carry a "CMS version". Any successful admin mutation bumps it (see `bumpCmsVersion`,
- *   called from the Worker), which invalidates every cached entry at once.
- *   KV is eventually consistent, so other edge locations may keep serving the previous version for up to
- *   ~60s after a publish; entries also expire on their own TTL.
+ * - Keys also carry a "CMS version" stored in Workers KV (`citilap:cms-version`). Any successful
+ *   admin mutation bumps it (see `bumpCmsVersion`, called from the Worker), which invalidates every
+ *   cached entry at once across datacenters.
+ * - Actual JSON payloads are cached in isolate memory + Cloudflare Cache API (`caches.default`)
+ *   rather than Workers KV to avoid costly KV read/write operations at scale.
  * - Every failure falls back to the loader: caching must never break a page.
  */
 
@@ -21,13 +22,22 @@ export interface KvLike {
 }
 
 const VERSION_KEY = 'citilap:cms-version';
-const KV_MIN_TTL_SECONDS = 60;
-const MEM_VERSION_TTL_MS = 5_000;
-const MEM_DATA_TTL_MS = 15_000;
-const MEM_DATA_MAX_ENTRIES = 64;
+const MIN_CACHE_TTL_SECONDS = 60;
+const EDGE_VERSION_TTL_SECONDS = 60;
+const MEM_VERSION_TTL_MS = 60_000;
+const MEM_DATA_TTL_MS = 60_000;
+const MEM_DATA_MAX_ENTRIES = 256;
 
 let memVersion: { value: string; expiresAt: number } | null = null;
 const memData = new Map<string, { value: unknown; expiresAt: number }>();
+
+function getEdgeCache(): Cache | null {
+  return (globalThis.caches as CacheStorage & { default?: Cache } | undefined)?.default ?? null;
+}
+
+function edgeCacheRequest(namespace: string, key: string): Request {
+  return new Request(`https://cache.citilap.internal/${namespace}/${encodeURIComponent(key)}`);
+}
 
 export async function getCacheKv(): Promise<KvLike | null> {
   try {
@@ -43,10 +53,34 @@ export async function cmsVersion(kv?: KvLike | null): Promise<string> {
   if (memVersion && memVersion.expiresAt > now) {
     return memVersion.value;
   }
+  const edgeCache = getEdgeCache();
+  if (edgeCache) {
+    try {
+      const cached = await edgeCache.match(edgeCacheRequest('meta', VERSION_KEY));
+      if (cached) {
+        const ver = (await cached.text()) || '0';
+        memVersion = { value: ver, expiresAt: now + MEM_VERSION_TTL_MS };
+        return ver;
+      }
+    } catch { /* fall through to KV */ }
+  }
   if (!kv) return memVersion?.value ?? '0';
   try {
-    const ver = (await kv.get(VERSION_KEY, { type: 'text', cacheTtl: 30 })) ?? '0';
+    const ver = (await kv.get(VERSION_KEY, { type: 'text', cacheTtl: EDGE_VERSION_TTL_SECONDS })) ?? '0';
     memVersion = { value: ver, expiresAt: now + MEM_VERSION_TTL_MS };
+    if (edgeCache) {
+      await runInBackground(
+        edgeCache.put(
+          edgeCacheRequest('meta', VERSION_KEY),
+          new Response(ver, {
+            headers: {
+              'content-type': 'text/plain; charset=utf-8',
+              'cache-control': `public, max-age=${EDGE_VERSION_TTL_SECONDS}`,
+            },
+          }),
+        ),
+      );
+    }
     return ver;
   } catch {
     return memVersion?.value ?? '0';
@@ -57,6 +91,10 @@ export async function bumpCmsVersion(kv?: KvLike | null): Promise<void> {
   const next = Date.now().toString(36);
   memVersion = { value: next, expiresAt: Date.now() + MEM_VERSION_TTL_MS };
   memData.clear();
+  const edgeCache = getEdgeCache();
+  if (edgeCache) {
+    await edgeCache.delete(edgeCacheRequest('meta', VERSION_KEY)).catch(() => undefined);
+  }
   if (kv) {
     await kv.put(VERSION_KEY, next);
   }
@@ -70,7 +108,7 @@ function rememberInMemory(key: string, value: unknown, now = Date.now()) {
   memData.set(key, { value, expiresAt: now + MEM_DATA_TTL_MS });
 }
 
-/** Keep background KV writes alive after the response without making the render wait for them. */
+/** Keep background cache writes alive after the response without making the render wait for them. */
 async function runInBackground(task: Promise<unknown>): Promise<void> {
   const guarded = task.catch(() => undefined);
   try {
@@ -85,10 +123,11 @@ async function runInBackground(task: Promise<unknown>): Promise<void> {
   void guarded;
 }
 
-/** Cache a JSON-serialisable loader result (including `null`) for `ttlSeconds`. */
+/** Cache a JSON-serialisable loader result (including `null`) for `ttlSeconds` in isolate memory + Cloudflare Cache API. */
 export async function cachedJson<T>(name: string, ttlSeconds: number, loader: () => Promise<T>): Promise<T> {
   const kv = await getCacheKv();
-  if (!kv) return loader();
+  const edgeCache = getEdgeCache();
+  if (!kv && !edgeCache) return loader();
   const ver = await cmsVersion(kv);
   const key = `citilap:${BUILD_ID}:${ver}:${name}`;
   const memHit = memData.get(key);
@@ -97,19 +136,35 @@ export async function cachedJson<T>(name: string, ttlSeconds: number, loader: ()
   }
   // Note: no cross-request promise sharing here; Workers ties I/O to the request that started it
   // and aborted prefetches would leave other waiters hanging. React `cache()` dedupes per request.
-  try {
-    const hit = (await kv.get(key, { type: 'json', cacheTtl: 60 })) as { v: T } | null;
-    if (hit && 'v' in hit) {
-      rememberInMemory(key, hit.v);
-      return hit.v;
-    }
-  } catch { /* fall through to loader */ }
+  if (edgeCache) {
+    try {
+      const cached = await edgeCache.match(edgeCacheRequest('json', key));
+      if (cached) {
+        const hit = (await cached.json()) as { v: T } | null;
+        if (hit && 'v' in hit) {
+          rememberInMemory(key, hit.v);
+          return hit.v;
+        }
+      }
+    } catch { /* fall through to loader */ }
+  }
   const value = await loader();
   rememberInMemory(key, value);
-  // Cache writes are best effort and must not delay the response.
-  await runInBackground(
-    kv.put(key, JSON.stringify({ v: value ?? null }), { expirationTtl: Math.max(KV_MIN_TTL_SECONDS, ttlSeconds) }),
-  );
+  if (edgeCache) {
+    const effectiveTtl = Math.max(MIN_CACHE_TTL_SECONDS, ttlSeconds);
+    // Cache writes are best effort and must not delay the response.
+    await runInBackground(
+      edgeCache.put(
+        edgeCacheRequest('json', key),
+        new Response(JSON.stringify({ v: value ?? null }), {
+          headers: {
+            'content-type': 'application/json',
+            'cache-control': `public, max-age=${effectiveTtl}`,
+          },
+        }),
+      ),
+    );
+  }
   return value;
 }
 

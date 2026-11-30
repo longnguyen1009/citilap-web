@@ -6,10 +6,27 @@ import { publicNavigation } from './server/services/navigation.service';
 import { cachedJson } from './server/cache/kv-cache';
 import { RESERVED_CATEGORY_ROOTS, canonicalCategoryPath } from './lib/category-paths';
 import { productHref } from './lib/product-paths';
+const NOINDEX_FILTER_PARAMS = [
+  'minPrice',
+  'maxPrice',
+  'pricePreset',
+  'sort',
+  'gpu',
+  'cpu',
+  'ram',
+  'storage',
+  'condition',
+  'inStock',
+];
+
 // ponytail: DB check per admin page ensures immediate revocation; move to per-page DAL guards if latency grows.
 export async function proxy(request: NextRequest) {
   const response = await routeRequest(request);
-  if (process.env.APP_ENV === 'staging') response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  if (process.env.APP_ENV === 'staging') {
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  } else if (NOINDEX_FILTER_PARAMS.some((param) => request.nextUrl.searchParams.has(param))) {
+    response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+  }
   return response;
 }
 async function routeRequest(request: NextRequest) {

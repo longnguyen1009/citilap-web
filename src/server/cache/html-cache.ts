@@ -1,11 +1,12 @@
 import { BUILD_ID, bumpCmsVersion, cmsVersion, type KvLike } from './kv-cache';
 
 /**
- * Edge HTML cache for anonymous visitors on public storefront pages.
+ * Edge HTML & RSC cache for anonymous visitors on public storefront pages.
  *
- * Uses L1 (isolate memory + Cloudflare Cache API `caches.default`) and L2 (Workers KV).
- * Fresh for 60s, then served stale (stale-while-revalidate) for up to 5 min while a background render refreshes it.
- * Never used for admins, non-GET, RSC/prefetch requests or pages with query strings.
+ * Uses L1 (isolate memory) and L2 (Cloudflare Cache API `caches.default`) plus CDN headers.
+ * Intentionally does NOT read/write Workers KV for HTML/RSC payloads (only reads the lightweight
+ * `cmsVersion` key once per minute per datacenter for global invalidation).
+ * Fresh for 5 min, then served stale (stale-while-revalidate) for up to 30 min while a background render refreshes it.
  */
 const CACHEABLE_EXACT_PATHS = new Set([
   '/',
@@ -57,9 +58,10 @@ const NON_CACHEABLE_SINGLE_SEGMENTS = new Set([
   '/chon-laptop',
 ]);
 
-const FRESH_MS = 120_000;
-const STORE_TTL_SECONDS = 600;
-const MEM_HTML_MAX_ENTRIES = 128;
+const FRESH_MS = 300_000;
+const STORE_TTL_SECONDS = 1800;
+const MEM_HTML_MAX_ENTRIES = 256;
+const MAX_CACHEABLE_SEARCH_PARAMS = 2;
 
 const CACHEABLE_SEARCH_PARAMS = new Set([
   'sku',
@@ -73,8 +75,6 @@ const CACHEABLE_SEARCH_PARAMS = new Set([
   'condition',
   'tag',
   'pricePreset',
-  'minPrice',
-  'maxPrice',
 ]);
 
 /** Admin / content mutations that invalidate the public cache. */
@@ -123,9 +123,12 @@ function isCacheablePathname(pathname: string): boolean {
 
 function hasOnlyCacheableSearchParams(url: URL, allowRscParam: boolean): boolean {
   if (!url.search) return true;
+  let count = 0;
   for (const key of url.searchParams.keys()) {
     if (allowRscParam && key === '_rsc') continue;
     if (!CACHEABLE_SEARCH_PARAMS.has(key)) return false;
+    count += 1;
+    if (count > MAX_CACHEABLE_SEARCH_PARAMS) return false;
   }
   return true;
 }
@@ -171,8 +174,8 @@ function respond(entry: HtmlEntry, state: 'HIT' | 'STALE', isRsc = false): Respo
   if (isRsc) {
     headers.set('cache-control', 'public, max-age=0, must-revalidate');
   } else {
-    headers.set('cache-control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=300');
-    headers.set('cloudflare-cdn-cache-control', 'public, max-age=60, stale-while-revalidate=300');
+    headers.set('cache-control', 'public, max-age=0, s-maxage=300, stale-while-revalidate=900');
+    headers.set('cloudflare-cdn-cache-control', 'public, max-age=300, stale-while-revalidate=900');
   }
   headers.set('x-citilap-cache', state);
   headers.set('x-citilap-cache-age', String(Math.max(0, Math.round((Date.now() - entry.at) / 1000))));
@@ -186,7 +189,7 @@ function edgeCacheRequest(key: string): Request {
   return new Request(`https://cache.citilap.internal/${encodeURIComponent(key)}`);
 }
 
-async function store(kv: KvLike | undefined, key: string, response: Response, isRsc = false): Promise<void> {
+async function store(key: string, response: Response, isRsc = false): Promise<void> {
   const contentType = response.headers.get('content-type') || '';
   if (response.status !== 200 || response.headers.has('set-cookie')) return;
   if (isRsc) {
@@ -214,27 +217,23 @@ async function store(kv: KvLike | undefined, key: string, response: Response, is
     if (oldest) memHtml.delete(oldest);
   }
   memHtml.set(key, entry);
-  const serialized = JSON.stringify(entry);
   const edgeCache = (globalThis.caches as CacheStorage & { default?: Cache } | undefined)?.default;
-  await Promise.all([
-    kv ? kv.put(key, serialized, { expirationTtl: STORE_TTL_SECONDS }).catch(() => undefined) : Promise.resolve(),
-    edgeCache
-      ? edgeCache
-          .put(
-            edgeCacheRequest(key),
-            new Response(serialized, {
-              headers: {
-                'content-type': 'application/json',
-                'cache-control': `public, max-age=${STORE_TTL_SECONDS}`,
-              },
-            }),
-          )
-          .catch(() => undefined)
-      : Promise.resolve(),
-  ]);
+  if (edgeCache) {
+    await edgeCache
+      .put(
+        edgeCacheRequest(key),
+        new Response(JSON.stringify(entry), {
+          headers: {
+            'content-type': 'application/json',
+            'cache-control': `public, max-age=${STORE_TTL_SECONDS}`,
+          },
+        }),
+      )
+      .catch(() => undefined);
+  }
 }
 
-async function readCachedEntry(kv: KvLike | undefined, key: string): Promise<HtmlEntry | null> {
+async function readCachedEntry(key: string): Promise<HtmlEntry | null> {
   const mem = memHtml.get(key);
   if (mem && Date.now() - mem.at <= STORE_TTL_SECONDS * 1000) {
     return mem;
@@ -250,26 +249,7 @@ async function readCachedEntry(kv: KvLike | undefined, key: string): Promise<Htm
           return entry;
         }
       }
-    } catch { /* fall through to KV */ }
-  }
-  if (!kv) return null;
-  const entry = (await kv.get(key, { type: 'json' })) as HtmlEntry | null;
-  if (entry?.html) {
-    memHtml.set(key, entry);
-    if (edgeCache) {
-      edgeCache
-        .put(
-          edgeCacheRequest(key),
-          new Response(JSON.stringify(entry), {
-            headers: {
-              'content-type': 'application/json',
-              'cache-control': `public, max-age=${STORE_TTL_SECONDS}`,
-            },
-          }),
-        )
-        .catch(() => undefined);
-    }
-    return entry;
+    } catch { /* treat as cache miss */ }
   }
   return null;
 }
@@ -283,10 +263,10 @@ export async function serveCachedHtml(
   let key: string;
   try {
     key = `citilap:html:${BUILD_ID}:${await cmsVersion(kv)}:${url.pathname}${url.search}`;
-    const entry = await readCachedEntry(kv, key);
+    const entry = await readCachedEntry(key);
     if (entry?.html) {
       if (Date.now() - entry.at <= FRESH_MS) return respond(entry, 'HIT');
-      ctx.waitUntil(render().then((fresh) => store(kv, key, fresh, false)).catch(() => undefined));
+      ctx.waitUntil(render().then((fresh) => store(key, fresh, false)).catch(() => undefined));
       return respond(entry, 'STALE');
     }
   } catch (error) {
@@ -294,13 +274,13 @@ export async function serveCachedHtml(
     return render();
   }
   const response = await render();
-  ctx.waitUntil(store(kv, key, response.clone(), false).catch(() => undefined));
+  ctx.waitUntil(store(key, response.clone(), false).catch(() => undefined));
   const headers = new Headers(response.headers);
   headers.set('x-citilap-cache', 'MISS');
   const contentType = headers.get('content-type') || '';
   if (response.status === 200 && contentType.includes('text/html') && !headers.has('set-cookie')) {
-    headers.set('cache-control', 'public, max-age=0, s-maxage=60, stale-while-revalidate=300');
-    headers.set('cloudflare-cdn-cache-control', 'public, max-age=60, stale-while-revalidate=300');
+    headers.set('cache-control', 'public, max-age=0, s-maxage=300, stale-while-revalidate=900');
+    headers.set('cloudflare-cdn-cache-control', 'public, max-age=300, stale-while-revalidate=900');
   }
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
@@ -329,10 +309,10 @@ export async function serveCachedRsc(
     const segPrefetch = cleanHeaders.get('next-router-segment-prefetch') || '0';
     const slots = cleanHeaders.get('x-vinext-mounted-slots') || '';
     key = `citilap:rsc:${BUILD_ID}:${await cmsVersion(kv)}:${cleanPathname}${cacheSearch}:${mode}:${prefetch}:${segPrefetch}:${slots}`;
-    const entry = await readCachedEntry(kv, key);
+    const entry = await readCachedEntry(key);
     if (entry?.html) {
       if (Date.now() - entry.at <= FRESH_MS) return respond(entry, 'HIT', true);
-      ctx.waitUntil(render(cleanRequest.clone()).then((fresh) => store(kv, key, fresh, true)).catch(() => undefined));
+      ctx.waitUntil(render(cleanRequest.clone()).then((fresh) => store(key, fresh, true)).catch(() => undefined));
       return respond(entry, 'STALE', true);
     }
   } catch (error) {
@@ -340,7 +320,7 @@ export async function serveCachedRsc(
     return render(cleanRequest);
   }
   const response = await render(cleanRequest);
-  ctx.waitUntil(store(kv, key, response.clone(), true).catch(() => undefined));
+  ctx.waitUntil(store(key, response.clone(), true).catch(() => undefined));
   const headers = new Headers(response.headers);
   headers.set('x-citilap-cache', 'MISS');
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
