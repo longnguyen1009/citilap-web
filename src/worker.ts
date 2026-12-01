@@ -11,6 +11,16 @@ const worker = {
   async fetch(request: Request, env: MediaEnvironment & { ASSETS: { fetch(request: Request): Promise<Response> }; VINEXT_KV_CACHE?: KvLike }, ctx: { waitUntil(promise: Promise<unknown>): void }) {
     try {
     const url = new URL(request.url);
+    if (url.hostname === 'www.citilap.vn') {
+      url.hostname = 'citilap.vn';
+      return new Response(null, {
+        status: 301,
+        headers: {
+          Location: url.toString(),
+          'Cache-Control': 'public, max-age=86400',
+        },
+      });
+    }
     const cache = (globalThis.caches as CacheStorage & { default?: Cache } | undefined)?.default;
     const library = url.pathname.match(/^\/api\/library\/([a-zA-Z0-9-]+)$/);
     if (request.method === 'GET' && library) {
