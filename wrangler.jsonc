@@ -33,7 +33,16 @@
     { "binding": "VINEXT_KV_CACHE" }
   ],
   "observability": {
-    "enabled": true
+    "enabled": false,
+    "logs": {
+      "enabled": false,
+      "invocation_logs": false,
+      "persist": false
+    },
+    "traces": {
+      "enabled": false,
+      "persist": false
+    }
   },
   "env": {
     "staging": {
