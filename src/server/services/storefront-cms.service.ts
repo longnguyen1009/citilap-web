@@ -23,7 +23,7 @@ interface PublicationRow {
   productStatus: string;
   deletedAt: string | null;
   studioProductId: string | null;
-  studioPublished: string | null;
+  hasStudioPublished: number;
   studioRevision: number | null;
 }
 
@@ -61,7 +61,7 @@ export async function classifyProductPublication(
         p.status AS productStatus,
         p.deletedAt,
         s.productId AS studioProductId,
-        s.published AS studioPublished,
+        CASE WHEN s.published IS NOT NULL AND s.published != '' THEN 1 ELSE 0 END AS hasStudioPublished,
         s.revision AS studioRevision
       FROM Product p
       LEFT JOIN ProductStudio s ON s.productId = p.id
@@ -75,7 +75,7 @@ export async function classifyProductPublication(
         p.status AS productStatus,
         p.deletedAt,
         s.productId AS studioProductId,
-        s.published AS studioPublished,
+        CASE WHEN s.published IS NOT NULL AND s.published != '' THEN 1 ELSE 0 END AS hasStudioPublished,
         s.revision AS studioRevision
       FROM Product p
       LEFT JOIN ProductStudio s ON s.productId = p.id
@@ -89,7 +89,7 @@ export async function classifyProductPublication(
         p.status AS productStatus,
         p.deletedAt,
         s.productId AS studioProductId,
-        s.published AS studioPublished,
+        CASE WHEN s.published IS NOT NULL AND s.published != '' THEN 1 ELSE 0 END AS hasStudioPublished,
         s.revision AS studioRevision
       FROM Product p
       LEFT JOIN ProductStudio s ON s.productId = p.id
@@ -116,7 +116,7 @@ export async function classifyProductPublication(
   // If managed by CMS ProductStudio
   if (row.studioProductId !== null) {
     const revision = row.studioRevision ?? 0;
-    if (!row.studioPublished) {
+    if (!row.hasStudioPublished) {
       return {
         kind: 'CMS_NOT_PUBLIC',
         productId: row.id,
@@ -167,8 +167,8 @@ async function publishedOrNull<T>(action: () => Promise<T>): Promise<T | null> {
   }
 }
 
-/** Public CMS reads are cached in KV for 60s; admin publishes invalidate them (see bumpCmsVersion). */
-const PUBLIC_CMS_TTL_SECONDS = 60;
+/** Public CMS reads are cached in isolate RAM + Cloudflare Cache API; admin publishes invalidate them via bumpCmsVersion. */
+const PUBLIC_CMS_TTL_SECONDS = 120;
 
 export const getPublishedNavigation = cache(() => {
   return cachedJson('public-navigation', PUBLIC_CMS_TTL_SECONDS, () =>
@@ -180,18 +180,18 @@ export const getPublishedStudio = cache((slug: string) => {
     publishedOrNull(async () => publicStudio((await mediaEnvironment()).DB, slug)));
 });
 
-export async function getPublishedCollection(slug: string) {
+export const getPublishedCollection = cache((slug: string) => {
   return cachedJson(`public-collection:${slug}`, PUBLIC_CMS_TTL_SECONDS, () =>
     publishedOrNull(async () => publicCollection((await mediaEnvironment()).DB, slug)));
-}
+});
 
-export async function getPublishedCollectionList() {
+export const getPublishedCollectionList = cache(() => {
   return cachedJson('public-collections', PUBLIC_CMS_TTL_SECONDS, () =>
     publishedOrNull(async () => {
       const { publicCollectionList } = await import('@/server/services/navigation.service');
       return publicCollectionList((await mediaEnvironment()).DB);
     }));
-}
+});
 
 export const getPublishedHomepage = cache(async () => {
   return cachedJson('public-homepage', PUBLIC_CMS_TTL_SECONDS, () => publishedOrNull(async () => {
@@ -200,13 +200,13 @@ export const getPublishedHomepage = cache(async () => {
   }));
 });
 
-export async function getPublishedLandingPage(slug: string) {
+export const getPublishedLandingPage = cache((slug: string) => {
   return cachedJson(`public-landing:${slug}`, PUBLIC_CMS_TTL_SECONDS, () =>
     publishedOrNull(async () => {
       const { getPublicLandingPage } = await import('@/server/services/site-builder.service');
       return getPublicLandingPage((await mediaEnvironment()).DB, slug);
     }));
-}
+});
 
 export const getStorefrontSettings = cache(async () => {
   return cachedJson('public-settings', PUBLIC_CMS_TTL_SECONDS, () => publishedOrNull(async () => {
@@ -232,29 +232,32 @@ export const getCachedActiveBrands = cache(async () => {
 export const getCachedCatalogState = cache(async (now = Date.now()) => {
   const { catalogState } = await import('@/server/services/catalog-state');
   const { DB } = await mediaEnvironment();
-  const cached = await cachedJson('public-catalog-state', PUBLIC_CMS_TTL_SECONDS, () => catalogState(DB, now));
-  if (cached.nextChange !== null && cached.nextChange <= now) {
-    return catalogState(DB, now);
-  }
+  const cached = await cachedJson(
+    'public-catalog-state',
+    PUBLIC_CMS_TTL_SECONDS,
+    () => catalogState(DB, now),
+    (entry) => entry.nextChange === null || entry.nextChange > now,
+  );
   return { ...cached, serverTime: now };
 });
 
 export const getCachedHotSaleCampaigns = cache(async (now = Date.now()) => {
   const settings = await getStorefrontSettings().catch(() => null);
   const preShowHours = settings?.flashSalePreShowHours ?? DEFAULT_FLASH_SALE_PRE_SHOW_HOURS;
-  const cached = await cachedJson('public-hot-sale-campaigns-v4', PUBLIC_CMS_TTL_SECONDS, async () => {
-    const fetchNow = Date.now();
-    const { getHotSaleCampaigns } = await import('@/server/services/hot-sale.service');
-    const campaigns = await getHotSaleCampaigns(undefined, new Date(fetchNow));
-    return {
-      campaigns,
-      nextBoundary: getNextHotSaleBoundaryMs(campaigns, fetchNow, preShowHours),
-    };
-  });
-  if (cached.nextBoundary !== null && cached.nextBoundary <= now) {
-    const { getHotSaleCampaigns } = await import('@/server/services/hot-sale.service');
-    return getHotSaleCampaigns(undefined, new Date(now));
-  }
+  const cached = await cachedJson(
+    'public-hot-sale-campaigns-v4',
+    PUBLIC_CMS_TTL_SECONDS,
+    async () => {
+      const fetchNow = Date.now();
+      const { getHotSaleCampaigns } = await import('@/server/services/hot-sale.service');
+      const campaigns = await getHotSaleCampaigns(undefined, new Date(fetchNow));
+      return {
+        campaigns,
+        nextBoundary: getNextHotSaleBoundaryMs(campaigns, fetchNow, preShowHours),
+      };
+    },
+    (entry) => entry.nextBoundary === null || entry.nextBoundary > now,
+  );
   return cached.campaigns;
 });
 

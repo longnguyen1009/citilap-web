@@ -373,7 +373,7 @@ function BannerBlock({ data, customerStories }: { data: any; customerStories?: H
               )}
               <div className="pt-1 flex flex-wrap gap-2.5">
                 {data.link && data.buttonText && (
-                  <Link
+                  <Link prefetch={false}
                     href={data.link}
                     className="min-h-11 inline-flex items-center justify-center px-4 md:px-6 py-2.5 rounded-full bg-blue-600 hover:bg-blue-500 active:scale-95 text-white font-bold text-xs md:text-sm transition duration-200 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-hidden"
                   >
@@ -381,7 +381,7 @@ function BannerBlock({ data, customerStories }: { data: any; customerStories?: H
                   </Link>
                 )}
                 {data.secondaryLink && data.secondaryButtonText && (
-                  <Link
+                  <Link prefetch={false}
                     href={data.secondaryLink}
                     className="min-h-11 inline-flex items-center justify-center px-4 md:px-6 py-2.5 rounded-full bg-white/10 hover:bg-white/20 active:scale-95 border border-white/20 text-white font-semibold text-xs md:text-sm transition duration-200 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-hidden"
                   >
@@ -392,7 +392,7 @@ function BannerBlock({ data, customerStories }: { data: any; customerStories?: H
             </div>
             <div className="relative h-[176px] sm:h-[200px] md:h-[240px] lg:h-[300px] rounded-lg lg:rounded-xl overflow-hidden group">
               {data.link ? (
-                <Link href={data.link} className="block relative w-full h-full cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-hidden rounded-lg lg:rounded-xl overflow-hidden" aria-label={data.title || 'Banner'}>
+                <Link prefetch={false} href={data.link} className="block relative w-full h-full cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:outline-hidden rounded-lg lg:rounded-xl overflow-hidden" aria-label={data.title || 'Banner'}>
                   {splitImages}
                 </Link>
               ) : (
@@ -516,7 +516,7 @@ function BannerBlock({ data, customerStories }: { data: any; customerStories?: H
         />
       </picture>
       {hideOverlayOnMobile && data.link && (
-        <Link
+        <Link prefetch={false}
           href={data.link}
           aria-label={mobileTitle || data.title || 'Hero Banner'}
           className="md:hidden absolute inset-0 z-10"
@@ -561,7 +561,7 @@ function BannerBlock({ data, customerStories }: { data: any; customerStories?: H
             )}
             <div className="flex flex-wrap gap-2 sm:gap-2.5 md:gap-3">
               {data.link && data.buttonText && (
-                <Link
+                <Link prefetch={false}
                   href={data.link}
                   className="min-h-11 inline-flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-500 active:scale-95 text-white font-bold py-2 px-4 sm:px-5 md:px-6 rounded-full text-xs md:text-sm shadow-lg shadow-blue-600/35 transition duration-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-hidden"
                 >
@@ -570,7 +570,7 @@ function BannerBlock({ data, customerStories }: { data: any; customerStories?: H
                 </Link>
               )}
               {data.secondaryLink && data.secondaryButtonText && (
-                <Link
+                <Link prefetch={false}
                   href={data.secondaryLink}
                   className="min-h-11 inline-flex items-center justify-center gap-1.5 bg-amber-400/15 hover:bg-amber-400/25 active:scale-95 backdrop-blur-md border border-amber-300/45 text-amber-200 font-bold py-2 px-4 sm:px-5 md:px-6 rounded-full text-xs md:text-sm transition duration-200 motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-hidden"
                 >
@@ -862,7 +862,7 @@ function FeaturedCategoriesBlock({ section }: { section: ResolvedSectionItem }) 
               {data.subtitle && <p className="text-slate-600 text-xs md:text-sm mt-0.5">{data.subtitle}</p>}
             </div>
             {data.viewAllLink && (
-              <Link
+              <Link prefetch={false}
                 href={data.viewAllLink}
                 className="min-h-11 inline-flex items-center gap-1 text-xs md:text-sm font-bold text-blue-600 hover:text-blue-700 transition shrink-0"
               >

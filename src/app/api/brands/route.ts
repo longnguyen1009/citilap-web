@@ -7,7 +7,10 @@ export async function GET() {
     try {
       const { DB } = await mediaEnvironment();
       const res = await listBrands(DB, { status: 'ACTIVE' });
-      return NextResponse.json({ success: true, data: res.items });
+      return NextResponse.json(
+        { success: true, data: res.items },
+        { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=120, stale-while-revalidate=300' } },
+      );
     } catch {
       // Fallback for non-workers environments
     }

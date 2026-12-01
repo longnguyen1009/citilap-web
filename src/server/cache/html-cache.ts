@@ -87,9 +87,24 @@ const MUTATION_PREFIXES = [
   '/api/landing/',
   '/api/library/',
   '/api/media/',
-  '/api/news',
+  '/api/news/',
   '/api/settings',
   '/api/upload',
+];
+
+const MUTATION_EXACT_PATHS = new Set(['/api/news']);
+
+/** Admin endpoints that never change public storefront output (do NOT wipe the entire storefront cache). */
+const NON_PUBLIC_ADMIN_PREFIXES = [
+  '/api/admin/notifications',
+  '/api/admin/contacts',
+  '/api/admin/users',
+  '/api/admin/fetch-videos',
+  '/api/admin/media/folders',
+  '/api/admin/media/thumbnails',
+  '/api/admin/orders',
+  '/api/admin/audit',
+  '/api/admin/analytics',
 ];
 
 const PRESERVED_HEADER_NAMES = [
@@ -160,6 +175,9 @@ export function isCacheableRscRequest(request: Request, url: URL): boolean {
 export function invalidatesPublicCache(request: Request, response: Response): boolean {
   if (request.method === 'GET' || request.method === 'HEAD' || request.method === 'OPTIONS' || !response.ok) return false;
   const path = new URL(request.url).pathname;
+  if (path.endsWith('/preview')) return false;
+  if (NON_PUBLIC_ADMIN_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`))) return false;
+  if (MUTATION_EXACT_PATHS.has(path)) return true;
   return MUTATION_PREFIXES.some((prefix) => path.startsWith(prefix));
 }
 

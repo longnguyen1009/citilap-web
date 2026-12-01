@@ -2,6 +2,7 @@ import { withAdminContext } from '@/server/admin-request-context';
 import { NextResponse } from 'next/server';
 import { requireAdmin, requireAdminMutation } from '@/lib/auth';
 import { getD1Database } from '@/lib/prisma';
+import { checkInMemoryRateLimit, getClientIp, hashIp } from '@/lib/rate-limiter';
 import {
   getOrderById,
   getAvailableSerialsForOrder,
@@ -24,19 +25,33 @@ async function GETHandler(request: Request, props: { params: Promise<{ id: strin
     const adminDenied = await requireAdmin(request);
     const isAdmin = !adminDenied;
 
+    if (!isAdmin) {
+      const rate = checkInMemoryRateLimit(`rl:order-lookup:${hashIp(getClientIp(request))}`, 30, 60);
+      if (!rate.allowed) {
+        return NextResponse.json(
+          { success: false, error: 'Bạn tra cứu quá nhanh. Vui lòng thử lại sau giây lát.' },
+          { status: 429, headers: { 'Retry-After': String(rate.retryAfter), 'Cache-Control': 'private, no-store' } },
+        );
+      }
+    }
+
     const order = await getOrderById(params.id);
     if (!order) {
-      return NextResponse.json({ success: false, error: 'Không tìm thấy đơn hàng' }, { status: 404 });
+      return NextResponse.json(
+        { success: false, error: 'Không tìm thấy đơn hàng hoặc không có quyền truy cập' },
+        { status: 404, headers: { 'Cache-Control': 'private, no-store, no-cache, must-revalidate' } },
+      );
     }
 
     // If not admin, verify confirmation token for customer success view
     if (!isAdmin) {
       const isValidToken = await validateOrderConfirmationToken(order, token);
       if (!isValidToken) {
+        // Uniform 404 prevents unauthenticated enumeration of valid order IDs.
         return NextResponse.json(
-          { success: false, error: 'Không có quyền truy cập thông tin đơn hàng này' },
+          { success: false, error: 'Không tìm thấy đơn hàng hoặc không có quyền truy cập' },
           {
-            status: 403,
+            status: 404,
             headers: {
               'Cache-Control': 'private, no-store, no-cache, must-revalidate',
             },

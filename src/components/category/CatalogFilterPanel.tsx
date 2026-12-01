@@ -130,7 +130,7 @@ export default function CatalogFilterPanel({
           {toolbarRightSlot ? (
             toolbarRightSlot
           ) : activeCount > 0 ? (
-            <Link
+            <Link prefetch={false}
               href={resetHref}
               scroll={false}
               className="inline-flex min-h-11 items-center gap-1 rounded-xl px-3 py-2 text-xs font-bold text-rose-600 hover:bg-rose-50 hover:text-rose-700 transition"
@@ -206,7 +206,7 @@ export default function CatalogFilterPanel({
 
           <div className="sticky bottom-0 flex items-center justify-between gap-2 border-t border-slate-200 bg-white px-4 py-3">
             {activeCount > 0 ? (
-              <Link
+              <Link prefetch={false}
                 href={resetHref}
                 scroll={false}
                 className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50/70 px-3.5 py-2 text-xs font-bold text-rose-600 hover:bg-rose-100 transition shrink-0"
@@ -246,7 +246,7 @@ export default function CatalogFilterPanel({
               <span>Bộ lọc chi tiết</span>
             </h2>
             {activeCount > 0 && (
-              <Link
+              <Link prefetch={false}
                 href={resetHref}
                 className="inline-flex min-h-8 items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-bold text-rose-600 hover:bg-rose-50 hover:text-rose-700 transition whitespace-nowrap shrink-0"
               >

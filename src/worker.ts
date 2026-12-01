@@ -14,7 +14,13 @@ const worker = {
     const cache = (globalThis.caches as CacheStorage & { default?: Cache } | undefined)?.default;
     const library = url.pathname.match(/^\/api\/library\/([a-zA-Z0-9-]+)$/);
     if (request.method === 'GET' && library) {
-      const key = new Request(url.toString());
+      // Normalize cache key to known image params so random query strings cannot bust edge cache.
+      const normUrl = new URL(url.pathname, url.origin);
+      for (const p of ['size', 'v', 'variant', 'w']) {
+        const val = url.searchParams.get(p);
+        if (val) normUrl.searchParams.set(p, val);
+      }
+      const key = new Request(normUrl.toString());
       const hit = await cache?.match(key);
       if (hit) return hit;
       const response = await serveLibraryImage(env, library[1], request).catch(mediaFailure);

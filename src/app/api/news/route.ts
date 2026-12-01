@@ -9,8 +9,10 @@ export async function GET(request: NextRequest) {
     const env = await mediaEnvironment();
     const { searchParams } = new URL(request.url);
     const categoryId = searchParams.get('categoryId') || undefined;
-    const page = searchParams.get('page') ? Number(searchParams.get('page')) : 1;
-    const limit = searchParams.get('limit') ? Number(searchParams.get('limit')) : 12;
+    const rawPage = searchParams.get('page') ? Number(searchParams.get('page')) : 1;
+    const rawLimit = searchParams.get('limit') ? Number(searchParams.get('limit')) : 12;
+    const page = Math.min(100, Math.max(1, Math.floor(Number.isFinite(rawPage) ? rawPage : 1)));
+    const limit = Math.min(24, Math.max(1, Math.floor(Number.isFinite(rawLimit) ? rawLimit : 12)));
 
     const [list, featured] = await Promise.all([
       publicPostList(env.DB, { categoryId, page, limit }),

@@ -3,8 +3,10 @@
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
-const PREFETCH_TTL_MS = 45_000;
-const NON_PREFETCH_PREFIXES = ["/admin", "/api", "/login", "/cart", "/checkout", "/profile"];
+const PREFETCH_TTL_MS = 120_000;
+const HOVER_PREFETCH_DELAY_MS = 150;
+const MAX_PREFETCH_CACHE = 100;
+const NON_PREFETCH_PREFIXES = ["/admin", "/api", "/login", "/cart", "/checkout", "/profile", "/search", "/tim-kiem", "/black-friday"];
 
 function parseInternalStorefrontAnchor(
   anchor: HTMLAnchorElement,
@@ -149,26 +151,49 @@ export default function NavigationProgress() {
       }, 60);
     };
 
+    let hoverTimer: number | null = null;
+    let hoveredHref: string | null = null;
+
+    const clearHoverPrefetch = () => {
+      if (hoverTimer !== null) {
+        window.clearTimeout(hoverTimer);
+        hoverTimer = null;
+      }
+      hoveredHref = null;
+    };
+
     const prefetchOnIntent = (target: EventTarget | null) => {
       if (!(target instanceof Element)) return;
       const anchor = target.closest("a");
       if (!(anchor instanceof HTMLAnchorElement)) return;
+      if (anchor.dataset.noPrefetch === "true") return;
       const parsed = parseInternalStorefrontAnchor(anchor);
       if (!parsed) return;
+      // Never hover-prefetch filtered query URLs (they often bypass edge cache and hit D1).
+      if (parsed.fullHref.includes("?")) return;
       const current = `${window.location.pathname}${window.location.search}`;
       if (parsed.fullHref === current) return;
+      if (hoveredHref === parsed.fullHref) return;
 
       const now = Date.now();
       const lastPrefetched = prefetchedMapRef.current.get(parsed.fullHref);
       if (lastPrefetched && now - lastPrefetched < PREFETCH_TTL_MS) return;
-      prefetchedMapRef.current.set(parsed.fullHref, now);
 
-      // Use router.prefetch exclusively (avoid duplicate manual ?_rsc fetch & stale pattern seeding)
-      try {
-        router.prefetch(parsed.fullHref);
-      } catch {
-        // Ignore prefetch errors
-      }
+      clearHoverPrefetch();
+      hoveredHref = parsed.fullHref;
+      hoverTimer = window.setTimeout(() => {
+        hoverTimer = null;
+        if (prefetchedMapRef.current.size >= MAX_PREFETCH_CACHE) {
+          const oldest = prefetchedMapRef.current.keys().next().value;
+          if (oldest) prefetchedMapRef.current.delete(oldest);
+        }
+        prefetchedMapRef.current.set(parsed.fullHref, Date.now());
+        try {
+          router.prefetch(parsed.fullHref);
+        } catch {
+          // Ignore prefetch errors
+        }
+      }, HOVER_PREFETCH_DELAY_MS);
     };
 
     const handlePointerOver = (e: PointerEvent) => {
@@ -177,8 +202,13 @@ export default function NavigationProgress() {
       }
     };
 
-    const handleTouchStart = (e: TouchEvent) => {
-      prefetchOnIntent(e.target);
+    const handlePointerOut = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      if (!(e.target instanceof Element)) return;
+      const anchor = e.target.closest("a");
+      if (!anchor) return;
+      const related = e.relatedTarget instanceof Element ? e.relatedTarget.closest("a") : null;
+      if (related !== anchor) clearHoverPrefetch();
     };
 
     const handleClick = (e: MouseEvent) => {
@@ -203,13 +233,14 @@ export default function NavigationProgress() {
     };
 
     document.addEventListener("pointerover", handlePointerOver, { passive: true });
-    document.addEventListener("touchstart", handleTouchStart, { passive: true });
+    document.addEventListener("pointerout", handlePointerOut, { passive: true });
     document.addEventListener("click", handleClick, { capture: true });
     window.addEventListener("popstate", handlePopState);
 
     return () => {
+      clearHoverPrefetch();
       document.removeEventListener("pointerover", handlePointerOver);
-      document.removeEventListener("touchstart", handleTouchStart);
+      document.removeEventListener("pointerout", handlePointerOut);
       document.removeEventListener("click", handleClick, { capture: true });
       window.removeEventListener("popstate", handlePopState);
       if (timerRef.current !== null) window.clearInterval(timerRef.current);

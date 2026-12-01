@@ -127,7 +127,7 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
             <p className="text-sm text-slate-500 mb-6">
               Hệ thống cơ sở dữ liệu hiện không khả dụng. Vui lòng thử lại sau giây lát.
             </p>
-            <Link
+            <Link prefetch={false}
               href="/"
               className="inline-flex items-center px-5 py-2.5 rounded-xl bg-blue-600 text-white font-medium text-sm hover:bg-blue-700 transition"
             >
@@ -231,11 +231,11 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
       <div className="bg-white border-b border-gray-200 mb-6">
         <div className="container mx-auto px-4 max-w-[1370px]">
           <nav className="flex text-sm text-gray-500 py-3 font-medium items-center">
-            <Link href="/" className="hover:text-blue-600 transition">
+            <Link prefetch={false} href="/" className="hover:text-blue-600 transition">
               Trang chủ
             </Link>
             <ChevronRight className="w-4 h-4 mx-1.5 text-gray-400" />
-            <Link
+            <Link prefetch={false}
               href="/news"
               className={activeCategory ? "hover:text-blue-600 transition" : "text-gray-900 font-bold"}
             >
@@ -270,7 +270,7 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
         {/* Categories Filter Bar */}
         <div className="flex items-center justify-between gap-4 mb-6 flex-wrap">
           <div className="flex overflow-x-auto hide-scrollbar gap-2 pb-1">
-            <Link
+            <Link prefetch={false}
               href="/news"
               className={`flex-shrink-0 px-4 py-2 rounded-full font-bold text-xs md:text-sm transition-all ${
                 !categorySlug
@@ -283,7 +283,7 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
             {categories.map((cat) => {
               const isSelected = categorySlug === cat.slug;
               return (
-                <Link
+                <Link prefetch={false}
                   key={cat.id}
                   href={getPostCategoryHref(cat)}
                   className={`flex-shrink-0 px-4 py-2 rounded-full font-bold text-xs md:text-sm transition-all ${
@@ -314,7 +314,7 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
             {totalPages > 1 && (
               <div className="flex justify-center items-center gap-2 mt-8">
                 {page > 1 && (
-                  <Link
+                  <Link prefetch={false}
                     href={`/news?${new URLSearchParams({
                       ...(categorySlug ? { category: categorySlug } : {}),
                       page: String(page - 1),
@@ -329,7 +329,7 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
                   {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => {
                     const isCurrent = p === page;
                     return (
-                      <Link
+                      <Link prefetch={false}
                         key={p}
                         href={`/news?${new URLSearchParams({
                           ...(categorySlug ? { category: categorySlug } : {}),
@@ -348,7 +348,7 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
                 </div>
 
                 {page < totalPages && (
-                  <Link
+                  <Link prefetch={false}
                     href={`/news?${new URLSearchParams({
                       ...(categorySlug ? { category: categorySlug } : {}),
                       page: String(page + 1),
@@ -377,7 +377,7 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
                     : "Các bài viết đánh giá và tin tức mới nhất đang được cập nhật. Vui lòng quay lại sau."}
                 </p>
                 {activeCategory && (
-                  <Link
+                  <Link prefetch={false}
                     href="/news"
                     className="inline-flex items-center px-4 py-2 rounded-xl bg-blue-50 text-blue-700 text-xs font-bold hover:bg-blue-100 transition"
                   >
@@ -402,7 +402,7 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
                       className="group flex flex-col sm:flex-row gap-4 sm:gap-5 py-5 first:pt-0 last:pb-0"
                     >
                       {/* Left Thumbnail */}
-                      <Link
+                      <Link prefetch={false}
                         href={getPostHref(post)}
                         className="relative w-full sm:w-[240px] md:w-[270px] aspect-[16/10] shrink-0 overflow-hidden rounded-xl bg-slate-100 border border-slate-200/60 block"
                       >
@@ -431,7 +431,7 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
                       <div className="flex-1 min-w-0 flex flex-col justify-between">
                         <div>
                           <h2 className="text-base sm:text-[18px] font-bold text-slate-900 group-hover:text-blue-600 transition-colors leading-snug line-clamp-2">
-                            <Link href={getPostHref(post)}>{post.title}</Link>
+                            <Link prefetch={false} href={getPostHref(post)}>{post.title}</Link>
                           </h2>
 
                           {post.excerpt && (
@@ -456,7 +456,7 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
                           {post.category && (
                             <>
                               <span className="text-slate-300">•</span>
-                              <Link
+                              <Link prefetch={false}
                                 href={getPostCategoryHref(post.category)}
                                 className="text-slate-500 hover:text-blue-600 font-semibold transition"
                               >
@@ -476,7 +476,7 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
             {totalPages > 1 && (
               <div className="flex justify-center items-center gap-2 mt-8">
                 {page > 1 && (
-                  <Link
+                  <Link prefetch={false}
                     href={`/news?${new URLSearchParams({
                       ...(categorySlug ? { category: categorySlug } : {}),
                       page: String(page - 1),
@@ -491,7 +491,7 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
                   {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => {
                     const isCurrent = p === page;
                     return (
-                      <Link
+                      <Link prefetch={false}
                         key={p}
                         href={`/news?${new URLSearchParams({
                           ...(categorySlug ? { category: categorySlug } : {}),
@@ -510,7 +510,7 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
                 </div>
 
                 {page < totalPages && (
-                  <Link
+                  <Link prefetch={false}
                     href={`/news?${new URLSearchParams({
                       ...(categorySlug ? { category: categorySlug } : {}),
                       page: String(page + 1),
@@ -528,13 +528,13 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
           <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
             {/* 1. Quick Model / Series Box */}
             <div className="grid grid-cols-2 gap-2 rounded-2xl border border-slate-200/90 bg-white p-3 shadow-xs text-center">
-              <Link
+              <Link prefetch={false}
                 href="/laptop-gaming?brand=lenovo"
                 className="rounded-xl border border-slate-100 bg-slate-50/70 hover:bg-blue-50 hover:border-blue-200 p-2.5 text-xs font-bold text-slate-800 hover:text-blue-700 transition"
               >
                 Laptop Lenovo LOQ &amp; Legion
               </Link>
-              <Link
+              <Link prefetch={false}
                 href="/laptop-gaming?brand=acer"
                 className="rounded-xl border border-slate-100 bg-slate-50/70 hover:bg-blue-50 hover:border-blue-200 p-2.5 text-xs font-bold text-slate-800 hover:text-blue-700 transition"
               >
@@ -543,7 +543,7 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
             </div>
 
             {/* 2. Top Promotional Banner */}
-            <Link
+            <Link prefetch={false}
               href={topPromoBanner.href}
               className="group relative block aspect-[16/10] w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-900 shadow-xs"
             >
@@ -580,7 +580,7 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
 
               <div className="flex flex-wrap gap-2">
                 {categories.map((cat) => (
-                  <Link
+                  <Link prefetch={false}
                     key={cat.id}
                     href={`/news?category=${cat.slug}`}
                     className="rounded-xl bg-white border border-slate-200/90 hover:border-blue-500 hover:text-blue-600 px-3 py-1.5 text-xs font-bold text-slate-700 shadow-2xs transition"
@@ -589,7 +589,7 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
                   </Link>
                 ))}
                 {HOT_TOPICS.map((tag) => (
-                  <Link
+                  <Link prefetch={false}
                     key={tag.label}
                     href={tag.href}
                     className="rounded-xl bg-white border border-slate-200/90 hover:border-blue-500 hover:text-blue-600 px-3 py-1.5 text-xs font-bold text-slate-700 shadow-2xs transition"
@@ -618,7 +618,7 @@ export default async function NewsPage({ searchParams }: NewsPageProps) {
               <p className="mt-1.5 text-xs text-slate-300 leading-relaxed">
                 Gợi ý tự động các mẫu máy Gaming, Văn phòng, Đồ họa theo đúng tầm giá và nhu cầu thực tế của bạn.
               </p>
-              <Link
+              <Link prefetch={false}
                 href="/chon-laptop"
                 className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 py-2.5 px-4 text-xs font-bold text-white transition shadow-sm"
               >

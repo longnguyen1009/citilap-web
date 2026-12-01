@@ -10,7 +10,10 @@ export async function GET(
   try {
     const { DB } = await mediaEnvironment();
     const data = await publicBrandWithProducts(DB, slug);
-    return NextResponse.json({ success: true, data });
+    return NextResponse.json(
+      { success: true, data },
+      { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=120, stale-while-revalidate=300' } },
+    );
   } catch (err: unknown) {
     const error = err as Error & { status?: number };
     return NextResponse.json(

@@ -57,7 +57,7 @@ export default function CategoryPagination({
     >
       {/* Prev Button */}
       {currentPage > 1 ? (
-        <Link
+        <Link prefetch={false}
           href={createPageUrl(currentPage - 1)}
           className="flex items-center gap-1 px-3 py-2 rounded-control border border-border-default bg-surface-card text-text-secondary hover:text-brand-primary hover:border-brand-primary transition text-body-sm font-medium"
           aria-label="Trang trước"
@@ -95,7 +95,7 @@ export default function CategoryPagination({
               {p}
             </span>
           ) : (
-            <Link
+            <Link prefetch={false}
               key={p}
               href={createPageUrl(p)}
               className="w-10 h-10 flex items-center justify-center rounded-control border border-border-default bg-surface-card text-text-secondary hover:border-brand-primary hover:text-brand-primary transition font-medium text-body-sm"
@@ -108,7 +108,7 @@ export default function CategoryPagination({
 
       {/* Next Button */}
       {currentPage < totalPages ? (
-        <Link
+        <Link prefetch={false}
           href={createPageUrl(currentPage + 1)}
           className="flex items-center gap-1 px-3 py-2 rounded-control border border-border-default bg-surface-card text-text-secondary hover:text-brand-primary hover:border-brand-primary transition text-body-sm font-medium"
           aria-label="Trang sau"

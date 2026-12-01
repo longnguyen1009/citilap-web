@@ -857,7 +857,7 @@ export default function SearchListingContainer({
             )}
           </div>
 
-          <Link
+          <Link prefetch={false}
             href="/chon-laptop"
             className="inline-flex min-h-9 sm:min-h-10 items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-blue-50/90 hover:bg-blue-100/80 border border-blue-200/80 text-xs font-bold text-blue-700 transition ml-auto"
           >
@@ -1083,7 +1083,7 @@ export default function SearchListingContainer({
                         <div className="flex flex-wrap items-center justify-center gap-2">
                           <span className="text-xs font-bold text-slate-500">Có phải bạn muốn tìm:</span>
                           {suggestedQueries.map((suggestion) => (
-                            <Link
+                            <Link prefetch={false}
                               key={suggestion}
                               href={`/search?q=${encodeURIComponent(suggestion)}`}
                               className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50/80 px-3.5 py-1.5 text-xs font-bold text-blue-700 hover:bg-blue-100 hover:border-blue-400 transition"
@@ -1096,27 +1096,27 @@ export default function SearchListingContainer({
 
                       <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 flex-wrap pt-1">
                         {totalActiveFilters > 0 && (
-                          <Link
+                          <Link prefetch={false}
                             href={`${pathname}${query ? `?q=${encodeURIComponent(query)}` : ""}`}
                             className="inline-flex min-h-11 items-center justify-center px-5 py-2.5 rounded-xl bg-brand-primary text-text-inverse font-bold text-body-sm hover:bg-brand-primary-hover transition"
                           >
                             Xóa tất cả bộ lọc
                           </Link>
                         )}
-                        <Link
+                        <Link prefetch={false}
                           href="/chon-laptop"
                           className="inline-flex min-h-11 items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-700 font-bold text-body-sm hover:bg-blue-100 transition"
                         >
                           <Sparkles className="w-4 h-4 text-blue-600" aria-hidden="true" />
                           <span>Tư vấn chọn laptop phù hợp</span>
                         </Link>
-                        <Link
+                        <Link prefetch={false}
                           href="/laptop-gaming"
                           className="inline-flex min-h-11 items-center justify-center px-4 py-2.5 rounded-xl border border-border-default bg-surface text-text-primary font-bold text-body-sm hover:border-brand-primary transition"
                         >
                           Laptop Gaming
                         </Link>
-                        <Link
+                        <Link prefetch={false}
                           href="/laptop-van-phong"
                           className="inline-flex min-h-11 items-center justify-center px-4 py-2.5 rounded-xl border border-border-default bg-surface text-text-primary font-bold text-body-sm hover:border-brand-primary transition"
                         >

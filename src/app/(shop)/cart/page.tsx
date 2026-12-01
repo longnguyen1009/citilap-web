@@ -15,7 +15,10 @@ export default function CartPage() {
   const { cart, addToCart, removeFromCart, updateQuantity, cartTotal, cartCount, checkoutReady } = useCart();
   const [addons, setAddons] = useState<SearchSuggestionItem[]>([]);
 
+  const hasCartItems = cart.length > 0;
+
   useEffect(() => {
+    if (!hasCartItems) return;
     let active = true;
     Promise.all([
       fetch("/api/search/suggestions?q=rapoo&limit=3").then((r) => r.json()).catch(() => null),
@@ -34,7 +37,7 @@ export default function CartPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [hasCartItems]);
 
   if (cart.length === 0) {
     return (

@@ -310,7 +310,7 @@ export default function CategoryCatalog({
   const filterPanelContent = (
     <div className="space-y-2.5" data-filter-inflow="true">
       {/* 1. Nút Sẵn hàng */}
-      <Link
+      <Link prefetch={false}
         href={toggle("inStock", "1", false)}
         scroll={false}
         aria-current={selected("inStock", "1") ? "true" : undefined}
@@ -354,7 +354,7 @@ export default function CategoryCatalog({
         <div className="border-t border-slate-200/80 px-2.5 pb-2.5 pt-2 space-y-1.5">
           {params.has("pricePreset") && (
             <div className="flex justify-end">
-              <Link
+              <Link prefetch={false}
                 href={toggle("pricePreset", params.get("pricePreset")!, false)}
                 scroll={false}
                 className="inline-flex min-h-11 items-center px-2.5 py-1.5 text-[11px] font-semibold text-rose-600 hover:underline"
@@ -368,7 +368,7 @@ export default function CategoryCatalog({
             {prices.map((p) => {
               const isPresetActive = selected("pricePreset", p.value);
               return (
-                <Link
+                <Link prefetch={false}
                   key={p.value}
                   href={toggle("pricePreset", p.value, false)}
                   scroll={false}
@@ -425,7 +425,7 @@ export default function CategoryCatalog({
             <div className="border-t border-slate-200/80 px-2.5 pb-2.5 pt-2 space-y-1.5">
               {activeCount > 0 && (
                 <div className="flex justify-end">
-                  <Link
+                  <Link prefetch={false}
                     href={remove(group.options.map(o => [group.key, String(o.value)]))}
                     scroll={false}
                     className="inline-flex min-h-11 items-center px-2.5 py-1.5 text-[11px] font-semibold text-rose-600 hover:underline"
@@ -441,7 +441,7 @@ export default function CategoryCatalog({
                   const targetHref = toggle(group.key, String(option.value));
 
                   return (
-                    <Link
+                    <Link prefetch={false}
                       key={String(option.value)}
                       href={targetHref}
                       scroll={false}
@@ -501,7 +501,7 @@ export default function CategoryCatalog({
             )}
           </div>
 
-          <Link
+          <Link prefetch={false}
             href="/chon-laptop"
             className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-blue-200/80 bg-blue-50/80 px-2.5 py-1.5 text-xs font-bold text-blue-700 hover:bg-blue-100/80 transition ml-auto shrink-0"
           >
@@ -523,7 +523,7 @@ export default function CategoryCatalog({
                 : currentLevel2?.id === sub.id ? rootCategory.href : sub.href;
 
               return (
-                <Link
+                <Link prefetch={false}
                   key={sub.id}
                   href={targetHref}
                   aria-current={checked ? "true" : undefined}
@@ -574,7 +574,7 @@ export default function CategoryCatalog({
               const count = brandCounts.find(b => b.value === brand.value)?.count || 0;
 
               return (
-                <Link
+                <Link prefetch={false}
                   key={brand.value}
                   href={toggle("brand", brand.value)}
                   aria-current={checked ? "true" : undefined}
@@ -637,7 +637,7 @@ export default function CategoryCatalog({
                     : sub3.href;
 
                 return (
-                  <Link
+                  <Link prefetch={false}
                     key={sub3.id}
                     href={sub3Href}
                     aria-current={checked ? "true" : undefined}
@@ -680,7 +680,7 @@ export default function CategoryCatalog({
                     : sub4.href;
 
                 return (
-                  <Link
+                  <Link prefetch={false}
                     key={sub4.id}
                     href={sub4Href}
                     aria-current={checked ? "true" : undefined}
@@ -719,7 +719,7 @@ export default function CategoryCatalog({
               {visibleNeeds.map((need) => {
                 const checked = selected("tag", need.key);
                 return (
-                  <Link
+                  <Link prefetch={false}
                     key={need.key}
                     href={toggle("tag", need.key)}
                     scroll={false}
@@ -780,7 +780,7 @@ export default function CategoryCatalog({
                   Đang lọc ({chips.length}):
                 </span>
                 {chips.map((chip, i) => (
-                  <Link
+                  <Link prefetch={false}
                     key={i}
                     href={chip.href}
                     scroll={false}
@@ -793,7 +793,7 @@ export default function CategoryCatalog({
                 ))}
               </div>
 
-              <Link
+              <Link prefetch={false}
                 href={category.href}
                 scroll={false}
                 className="inline-flex min-h-10 items-center gap-1 rounded-xl px-2.5 py-1 text-xs font-bold text-rose-600 hover:bg-rose-100/70 hover:text-rose-800 transition shrink-0"
@@ -828,7 +828,7 @@ export default function CategoryCatalog({
                       />
                       <Search size={15} className="absolute left-3 text-slate-400 pointer-events-none" aria-hidden="true" />
                       {result.query && (
-                        <Link
+                        <Link prefetch={false}
                           href={toggle("q", result.query, false)}
                           title="Xóa tìm kiếm"
                           aria-label="Xóa từ khóa tìm kiếm"
@@ -862,7 +862,7 @@ export default function CategoryCatalog({
                   next.delete("page");
                   const isSortActive = sort === s.value;
                   return (
-                    <Link
+                    <Link prefetch={false}
                       key={s.value}
                       href={url(next)}
                       scroll={false}
@@ -893,7 +893,7 @@ export default function CategoryCatalog({
                   title="Không tìm thấy sản phẩm phù hợp"
                   description={`Rất tiếc, không có sản phẩm nào thỏa mãn tất cả tiêu chí bạn đã chọn trong danh mục ${category.name}. Bạn vui lòng thử bỏ bớt bộ lọc.`}
                   action={
-                    <Link
+                    <Link prefetch={false}
                       href={category.href}
                       className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700"
                     >
@@ -908,7 +908,7 @@ export default function CategoryCatalog({
             {result.totalPages > 1 && (
               <nav aria-label="Phân trang sản phẩm" className="flex flex-wrap items-center justify-center gap-2 pt-4 sm:pt-6">
                 {result.page > 1 && (
-                  <Link
+                  <Link prefetch={false}
                     href={pageHref(result.page - 1)}
                     rel="prev"
                     className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:border-blue-500 hover:text-blue-600 transition shadow-xs"
@@ -922,7 +922,7 @@ export default function CategoryCatalog({
                     {i > 0 && page - pages[i - 1] > 1 && (
                       <span className="px-1 text-slate-400 font-bold" aria-hidden="true">…</span>
                     )}
-                    <Link
+                    <Link prefetch={false}
                       href={pageHref(page)}
                       aria-label={`Trang ${page}`}
                       aria-current={page === result.page ? "page" : undefined}
@@ -938,7 +938,7 @@ export default function CategoryCatalog({
                 ))}
 
                 {result.page < result.totalPages && (
-                  <Link
+                  <Link prefetch={false}
                     href={pageHref(result.page + 1)}
                     rel="next"
                     className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-slate-700 hover:border-blue-500 hover:text-blue-600 transition shadow-xs"

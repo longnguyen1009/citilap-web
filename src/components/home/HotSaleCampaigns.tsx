@@ -75,18 +75,14 @@ export default function HotSaleCampaigns({
   const router = useRouter();
 
   useEffect(() => {
-    const syncTimer = setTimeout(() => setNowMs(Date.now()), 0);
-    return () => clearTimeout(syncTimer);
-  }, [campaigns]);
-
-  useEffect(() => {
     const current = Date.now();
     const next = getNextHotSaleBoundaryMs(campaigns, current, preShowHours);
     if (next === null) return;
+    const jitter = Math.floor(Math.random() * 2500);
     const timer = setTimeout(() => {
       setNowMs(Date.now());
       router.refresh();
-    }, Math.min(next - current + 120, 2147483647));
+    }, Math.max(200, Math.min(next - current + 200 + jitter, 2147483647)));
     return () => clearTimeout(timer);
   }, [campaigns, preShowHours, nowMs, router]);
 

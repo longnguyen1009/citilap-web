@@ -18,7 +18,10 @@ export default function WishlistPage() {
   useEffect(() => {
     if (!loaded || !ids) return;
     const controller = new AbortController();
-    const refresh = async () => {
+    let lastFetchAt = 0;
+    const refresh = async (force = false) => {
+      if (!force && (document.visibilityState !== 'visible' || Date.now() - lastFetchAt < 30_000)) return;
+      lastFetchAt = Date.now();
       try {
         const response = await fetch('/api/wishlist?ids=' + encodeURIComponent(ids), {
           cache: 'no-store',
@@ -34,14 +37,16 @@ export default function WishlistPage() {
         if (!controller.signal.aborted) setError((err as Error).message);
       }
     };
-    void refresh();
-    window.addEventListener('focus', refresh);
-    window.addEventListener('citilap:price-refresh', refresh);
-    const timer = setInterval(refresh, 30000);
+    const onFocus = () => void refresh(false);
+    const onPriceRefresh = () => void refresh(true);
+    void refresh(true);
+    window.addEventListener('focus', onFocus);
+    window.addEventListener('citilap:price-refresh', onPriceRefresh);
+    const timer = setInterval(() => void refresh(false), 120_000);
     return () => {
       controller.abort();
-      window.removeEventListener('focus', refresh);
-      window.removeEventListener('citilap:price-refresh', refresh);
+      window.removeEventListener('focus', onFocus);
+      window.removeEventListener('citilap:price-refresh', onPriceRefresh);
       clearInterval(timer);
     };
   }, [ids, loaded, retry]);

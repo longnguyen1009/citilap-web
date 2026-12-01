@@ -3,7 +3,7 @@ import { adminActor, adminAuditStatements } from '../admin-context';
 import type { D1Database } from '@cloudflare/workers-types';
 import { blankProduct, defaultWarrantyMonthsForCondition, formatShortWarrantyBadge, productDocumentSchema, studioWriteSchema, type ProductDocument } from '../../contracts/cms/product-studio';
 import { sanitizeHtml } from '../../lib/sanitize-html';
-import { MediaError, mediaDetail, getAsset, resolveMediaPresentation, type MediaEnvironment } from './media-library.service';
+import { MediaError, mediaDetail, getAsset, resolveMediaPresentation, resolveAssetsByIds, type MediaEnvironment } from './media-library.service';
 
 function studioError(status: number, message: string, code?: string): MediaError {
   const err = new MediaError(message, status) as MediaError & { code?: string };
@@ -1283,12 +1283,11 @@ export async function publicStudio(db: D1Database, slug: string) {
   const row = await db.prepare("SELECT s.published,s.revision FROM ProductStudio s JOIN Product p ON p.id=s.productId WHERE p.slug=? AND p.status='ACTIVE' AND p.deletedAt IS NULL AND s.published IS NOT NULL").bind(slug).first<{ published: string; revision: number }>();
   if (!row) throw new MediaError('Không tìm thấy sản phẩm đã xuất bản.', 404);
   const d = normalizeStudioDocument(JSON.parse(row.published) as ProductDocument);
-  const media = await Promise.all(
-    d.media.map(async (m) => {
-      const assetRow = await getAsset(db, m.assetId);
-      const pres = resolveMediaPresentation(assetRow);
-      return { assetId: m.assetId, url: pres.url, kind: assetRow.kind, alt: m.alt, variantId: m.variantId };
-    })
-  );
+  const assetsById = await resolveAssetsByIds(db, d.media.map((m) => m.assetId));
+  const media = d.media.flatMap((m) => {
+    const asset = assetsById.get(m.assetId);
+    if (!asset) return [];
+    return [{ assetId: m.assetId, url: asset.url, kind: asset.kind, alt: m.alt, variantId: m.variantId }];
+  });
   return { ...d, faqs: d.faqs || [], gifts: d.gifts || [], accessoryProductIds: d.accessoryProductIds || [], tags: d.tags || [], media, canOrder: ['AVAILABLE', 'PREORDER'].includes(d.availability) };
 }

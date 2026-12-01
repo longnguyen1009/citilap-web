@@ -51,7 +51,7 @@ async function routeRequest(request: NextRequest) {
       const root = path.split('/')[1];
       const categoryCandidate = ['category','phan-loai','phu-kien'].includes(root) || !RESERVED_CATEGORY_ROOTS.has(root);
       const navigation = target || categoryCandidate
-        ? await cachedJson('proxy:navigation', 120, () => publicNavigation(DB).catch(error => { if (error.status === 404) return null; throw error; }))
+        ? await cachedJson('public-navigation', 120, () => publicNavigation(DB).catch(error => { if (error.status === 404) return null; throw error; }))
         : null;
       if (navigation) {
         const canonical = canonicalCategoryPath(path, navigation.categories);

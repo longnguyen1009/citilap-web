@@ -98,7 +98,7 @@ export async function GET(
     if (object.httpEtag) {
       headers.set('ETag', object.httpEtag);
     }
-    headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+    headers.set('Cache-Control', r2Key.startsWith('tmp/') ? 'private, no-store' : 'public, max-age=31536000, immutable');
     headers.set('X-Content-Type-Options', 'nosniff');
 
     // Conditional request: If-None-Match check
@@ -161,7 +161,7 @@ export async function HEAD(
     if (object.httpEtag) {
       headers.set('ETag', object.httpEtag);
     }
-    headers.set('Cache-Control', 'public, max-age=31536000, immutable');
+    headers.set('Cache-Control', r2Key.startsWith('tmp/') ? 'private, no-store' : 'public, max-age=31536000, immutable');
     headers.set('X-Content-Type-Options', 'nosniff');
 
     return new Response(null, { status: 200, headers });

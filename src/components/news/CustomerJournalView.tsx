@@ -28,7 +28,7 @@ export default function CustomerJournalView({
         <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto mb-6">
           Các câu chuyện bàn giao máy và chia sẻ thực tế từ khách hàng thuộc chuyên mục &ldquo;{categoryName}&rdquo; sẽ được cập nhật liên tục tại đây.
         </p>
-        <Link
+        <Link prefetch={false}
           href="/news"
           className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition"
         >
@@ -77,7 +77,7 @@ export default function CustomerJournalView({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         {/* LEFT COLUMN (5 cols): Featured / Latest Journal Entry */}
         <article className="lg:col-span-5 lg:sticky lg:top-24 group flex flex-col rounded-xl border border-blue-200/80 bg-gradient-to-b from-blue-50/40 via-white to-white overflow-hidden shadow-xs hover:border-blue-500 hover:shadow-md transition">
-          <Link
+          <Link prefetch={false}
             href={leadHref}
             className="relative aspect-[16/10] bg-slate-100 overflow-hidden block"
           >
@@ -127,7 +127,7 @@ export default function CustomerJournalView({
               </div>
 
               <h3 className="text-[16px] sm:text-[18px] font-bold text-slate-900 leading-snug group-hover:text-blue-600 transition-colors">
-                <Link href={leadHref}>{lead.title}</Link>
+                <Link prefetch={false} href={leadHref}>{lead.title}</Link>
               </h3>
 
               {lead.excerpt && (
@@ -139,7 +139,7 @@ export default function CustomerJournalView({
 
             <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
               {lead.relatedProduct ? (
-                <Link
+                <Link prefetch={false}
                   href={`/san-pham/${lead.relatedProduct.slug}`}
                   className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-100 px-2.5 py-1 text-xs font-bold text-blue-700 transition max-w-[220px] truncate"
                 >
@@ -152,7 +152,7 @@ export default function CustomerJournalView({
                 </span>
               )}
 
-              <Link
+              <Link prefetch={false}
                 href={leadHref}
                 className="shrink-0 inline-flex items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-700 transition"
               >
@@ -185,7 +185,7 @@ export default function CustomerJournalView({
 
                     <div className="flex flex-col sm:flex-row gap-3.5">
                       {/* Thumbnail */}
-                      <Link
+                      <Link prefetch={false}
                         href={itemHref}
                         className="relative w-full sm:w-44 md:w-48 aspect-[16/10] sm:aspect-[4/3] shrink-0 rounded-lg overflow-hidden bg-slate-100 border border-slate-200/60 block"
                       >
@@ -233,7 +233,7 @@ export default function CustomerJournalView({
                           </div>
 
                           <h3 className="text-[14px] sm:text-[15px] font-bold text-slate-900 leading-snug group-hover:text-blue-600 transition-colors line-clamp-2">
-                            <Link href={itemHref}>{item.title}</Link>
+                            <Link prefetch={false} href={itemHref}>{item.title}</Link>
                           </h3>
 
                           {item.excerpt && (
@@ -245,7 +245,7 @@ export default function CustomerJournalView({
 
                         <div className="mt-2.5 pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px]">
                           {item.relatedProduct ? (
-                            <Link
+                            <Link prefetch={false}
                               href={`/san-pham/${item.relatedProduct.slug}`}
                               className="inline-flex items-center gap-1 rounded bg-blue-50 hover:bg-blue-100 px-2 py-0.5 font-bold text-blue-700 transition max-w-[220px] truncate"
                             >
@@ -258,7 +258,7 @@ export default function CustomerJournalView({
                             </span>
                           )}
 
-                          <Link
+                          <Link prefetch={false}
                             href={itemHref}
                             className="inline-flex items-center gap-0.5 font-bold text-blue-600 hover:text-blue-700 transition shrink-0"
                           >

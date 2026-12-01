@@ -87,12 +87,15 @@ export default function CompareModal() {
       }
     };
 
+    const onPoll = () => {
+      if (document.visibilityState === 'visible') void fetchCompareData();
+    };
     void fetchCompareData();
-    const timer=setInterval(fetchCompareData,30000);
-    window.addEventListener('citilap:price-refresh',fetchCompareData);
+    const timer = setInterval(onPoll, 120_000);
+    window.addEventListener('citilap:price-refresh', fetchCompareData);
     return () => {
       clearInterval(timer);
-      window.removeEventListener('citilap:price-refresh',fetchCompareData);
+      window.removeEventListener('citilap:price-refresh', fetchCompareData);
       isMounted = false;
     };
   }, [isCompareOpen, items, removeFromCompare]);

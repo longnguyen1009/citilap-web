@@ -358,7 +358,7 @@ export default function MobileBottomNav({ categories = [], navigation, settings 
               ) : (
                 <>
                   {/* Direct link to All Categories */}
-                  <Link
+                  <Link prefetch={false}
                     href="/phan-loai"
                     aria-current={pathname === "/phan-loai" ? "page" : undefined}
                     onClick={() => closeDrawer(false)}
@@ -460,7 +460,7 @@ export default function MobileBottomNav({ categories = [], navigation, settings 
                   const isSelected = pathname === (cat.href || `/${cat.slug}`);
 
                   return (
-                    <Link
+                    <Link prefetch={false}
                       key={cat.id}
                       href={cat.href || `/${cat.slug}`}
                       aria-current={isSelected ? "page" : undefined}
@@ -509,7 +509,7 @@ export default function MobileBottomNav({ categories = [], navigation, settings 
                   Phụ kiện & Đồ chơi công nghệ
                 </span>
                 <div className="grid grid-cols-2 gap-2">
-                  <Link
+                  <Link prefetch={false}
                     href="/phu-kien?type=mouse-keyboard"
                     onClick={() => closeDrawer(false)}
                     className="min-h-11 p-2.5 rounded-lg bg-surface-subtle text-text-primary text-xs font-semibold hover:bg-brand-primary-subtle hover:text-brand-primary transition flex items-center gap-2"
@@ -517,7 +517,7 @@ export default function MobileBottomNav({ categories = [], navigation, settings 
                     <Keyboard className="w-3.5 h-3.5 text-brand-primary shrink-0" />
                     <span>Chuột & Phím</span>
                   </Link>
-                  <Link
+                  <Link prefetch={false}
                     href="/phu-kien?type=bag"
                     onClick={() => closeDrawer(false)}
                     className="min-h-11 p-2.5 rounded-lg bg-surface-subtle text-text-primary text-xs font-semibold hover:bg-brand-primary-subtle hover:text-brand-primary transition flex items-center gap-2"
@@ -525,7 +525,7 @@ export default function MobileBottomNav({ categories = [], navigation, settings 
                     <Briefcase className="w-3.5 h-3.5 text-brand-primary shrink-0" />
                     <span>Balo & Túi chống sốc</span>
                   </Link>
-                  <Link
+                  <Link prefetch={false}
                     href="/phu-kien?type=charger"
                     onClick={() => closeDrawer(false)}
                     className="min-h-11 p-2.5 rounded-lg bg-surface-subtle text-text-primary text-xs font-semibold hover:bg-brand-primary-subtle hover:text-brand-primary transition flex items-center gap-2"
@@ -533,7 +533,7 @@ export default function MobileBottomNav({ categories = [], navigation, settings 
                     <Zap className="w-3.5 h-3.5 text-brand-primary shrink-0" />
                     <span>Sạc GaN & Cáp</span>
                   </Link>
-                  <Link
+                  <Link prefetch={false}
                     href="/phu-kien?type=hub"
                     onClick={() => closeDrawer(false)}
                     className="min-h-11 p-2.5 rounded-lg bg-surface-subtle text-text-primary text-xs font-semibold hover:bg-brand-primary-subtle hover:text-brand-primary transition flex items-center gap-2"
@@ -541,7 +541,7 @@ export default function MobileBottomNav({ categories = [], navigation, settings 
                     <Cable className="w-3.5 h-3.5 text-brand-primary shrink-0" />
                     <span>Hub Type-C</span>
                   </Link>
-                  <Link
+                  <Link prefetch={false}
                     href="/phu-kien?type=screenbar"
                     onClick={() => closeDrawer(false)}
                     className="min-h-11 p-2.5 rounded-lg bg-surface-subtle text-text-primary text-xs font-semibold hover:bg-brand-primary-subtle hover:text-brand-primary transition flex items-center gap-2"
@@ -549,7 +549,7 @@ export default function MobileBottomNav({ categories = [], navigation, settings 
                     <SunMedium className="w-3.5 h-3.5 text-brand-primary shrink-0" />
                     <span>Đèn màn hình</span>
                   </Link>
-                  <Link
+                  <Link prefetch={false}
                     href="/phu-kien?type=audio"
                     onClick={() => closeDrawer(false)}
                     className="min-h-11 p-2.5 rounded-lg bg-surface-subtle text-text-primary text-xs font-semibold hover:bg-brand-primary-subtle hover:text-brand-primary transition flex items-center gap-2"

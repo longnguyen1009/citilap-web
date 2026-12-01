@@ -1476,60 +1476,72 @@ export async function getCategoryFilteredProducts(
     const pageSize = Math.max(1, Math.min(50, Number(options.limit) || 12));
     const skip = (page - 1) * pageSize;
 
-    // 5. Parallel D1 retrieval for count, paged rows, and category facets
-    const [rows, facetPool] = await Promise.all([
-      catalogBatches((skip,take)=>client.product.findMany({
+    // 5. Parallel D1 retrieval for count, paged rows, and category facets.
+    // When `where` and `categoryWhere` are identical (no extra brand/type filter), fetch once instead of twice!
+    const sameCategoryPool = JSON.stringify(where) === JSON.stringify(categoryWhere);
+    const rowsPromise = catalogBatches((skip, take) =>
+      client.product.findMany({
         where,
         include: defaultInclude,
         orderBy,
-        skip,take,
-      })),
-      catalogBatches((skip,take)=>client.product.findMany({
-        skip,take,orderBy:{id:'asc'},
-        where: categoryWhere,
-        select: {
-          id: true,
-          name: true,
-          slug: true,
-          tags: true,
-          series: true,
-          brand: true,
-          brandRel: { select: { id: true, name: true, slug: true } },
-          condition: true,
-          cpu: true,
-          cpuSeries: true,
-          gpu: true,
-          gpuSeries: true,
-          ram: true,
-          ramGb: true,
-          storage: true,
-          storageGb: true,
-          display: true,
-          price: true,
-          originalPrice: true,
-          isFlashSale: true,
-          specs: true,
-          studio: { select: { published: true } },
-          variants: {
-            where: { status: { in: ["ACTIVE", "active"] } },
-            select: {
-              id: true,
-              sku: true,
-              name: true,
-              price: true,
-              originalPrice: true,
-              stock: true,
-              cpu: true,
-              gpu: true,
-              ram: true,
-              storage: true,
-              display: true,
-              options: true,
-            },
-          },
-        },
-      })),
-    ]);
+        skip,
+        take,
+      }),
+    );
+    const [rows, facetPool] = sameCategoryPool
+      ? await rowsPromise.then((r) => [r, r] as const)
+      : await Promise.all([
+          rowsPromise,
+          catalogBatches((skip, take) =>
+            client.product.findMany({
+              skip,
+              take,
+              orderBy: { id: "asc" },
+              where: categoryWhere,
+              select: {
+                id: true,
+                name: true,
+                slug: true,
+                tags: true,
+                series: true,
+                brand: true,
+                brandRel: { select: { id: true, name: true, slug: true } },
+                condition: true,
+                cpu: true,
+                cpuSeries: true,
+                gpu: true,
+                gpuSeries: true,
+                ram: true,
+                ramGb: true,
+                storage: true,
+                storageGb: true,
+                display: true,
+                price: true,
+                originalPrice: true,
+                isFlashSale: true,
+                specs: true,
+                studio: { select: { published: true } },
+                variants: {
+                  where: { status: { in: ["ACTIVE", "active"] } },
+                  select: {
+                    id: true,
+                    sku: true,
+                    name: true,
+                    price: true,
+                    originalPrice: true,
+                    stock: true,
+                    cpu: true,
+                    gpu: true,
+                    ram: true,
+                    storage: true,
+                    display: true,
+                    options: true,
+                  },
+                },
+              },
+            }),
+          ),
+        ]);
 
     const implicitCategoryConds =
       category?.slug === "laptop-moi"
@@ -2311,22 +2323,23 @@ export async function resolveProductsByCriteria(
   const limit = Math.min(48, Math.max(1, criteria.limit || 12));
 
   let rows;
+  const fetchTarget = criteria.condition === "ON_SALE" ? Math.min(120, limit * 4) : limit;
   if (availabilityFilter) {
     // Both id sets are too large for one D1 query: page through candidates and filter in memory.
     const keep = availabilityFilter;
     rows = [];
-    for (let skip = 0; rows.length < limit; skip += 60) {
+    for (let skip = 0; rows.length < fetchTarget; skip += 60) {
       const batch = await client.product.findMany({ where, include: defaultInclude, orderBy, skip, take: 60 });
       rows.push(...batch.filter((r) => keep(r.id)));
       if (batch.length < 60) break;
     }
-    rows = rows.slice(0, limit);
+    rows = rows.slice(0, fetchTarget);
   } else {
     rows = await client.product.findMany({
       where,
       include: defaultInclude,
       orderBy,
-      take: limit,
+      take: fetchTarget,
     });
   }
 
@@ -2334,7 +2347,7 @@ export async function resolveProductsByCriteria(
   if (criteria.condition === "ON_SALE") {
     return mapped.filter((p) => p.isFlashSale || (p.price > 0 && (p.originalPrice ?? 0) > p.price)).slice(0, limit);
   }
-  return mapped;
+  return mapped.slice(0, limit);
 }
 
 

@@ -3,7 +3,6 @@ import vinext from "vinext";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import { imagesOptimizer } from "@vinext/cloudflare/images/images-optimizer";
-import { kvDataAdapter } from "@vinext/cloudflare/cache/kv-data-adapter";
 
 export default defineConfig({
   // Unique per build: cached HTML references hashed chunks, so it must never outlive its deploy.
@@ -17,8 +16,6 @@ export default defineConfig({
   plugins: [
     tailwindcss(),
     vinext({
-      // Persistent data cache (fetch / unstable_cache / ISR data) backed by Workers KV (binding VINEXT_KV_CACHE).
-      cache: { data: kvDataAdapter() },
       images: { optimizer: imagesOptimizer() },
     }),
     cloudflare({

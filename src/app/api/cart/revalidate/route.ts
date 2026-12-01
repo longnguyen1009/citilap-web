@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { mediaEnvironment } from '@/server/media-http';
 import { getStorefrontPricingContext, resolvePrice, PricingTargetError } from '@/server/services/pricing.service';
 import { resolveProductWarranty } from '@/lib/product-warranty';
+import { checkInMemoryRateLimit, getClientIp, hashIp } from '@/lib/rate-limiter';
 
 export const runtime = 'edge';
 
@@ -15,6 +16,15 @@ interface RevalidateCartItem {
 
 export async function POST(request: Request) {
   try {
+    const ip = getClientIp(request);
+    const rate = checkInMemoryRateLimit(`rl:cart-revalidate:${hashIp(ip)}`, 60, 60);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { success: false, code: 'RATE_LIMITED', error: 'Bạn thao tác quá nhanh. Vui lòng thử lại sau giây lát.' },
+        { status: 429, headers: { 'Retry-After': String(rate.retryAfter) } }
+      );
+    }
+
     const body = (await request.json().catch(() => null)) as { items?: RevalidateCartItem[] } | null;
     if (!body || !Array.isArray(body.items)) {
       return NextResponse.json(
@@ -61,19 +71,34 @@ export async function POST(request: Request) {
     const evaluatedAt = new Date();
     const pricingContext = await getStorefrontPricingContext(env.DB, evaluatedAt);
 
+    // Batch-load ProductStudio.published once for all items that specify a warrantyName (avoids N+1 queries).
+    const warrantyProductIds = [...new Set(body.items.filter((it) => it.warrantyName).map((it) => it.productId.trim()))];
+    const studioPublishedByProductId = new Map<string, string | null>();
+    if (warrantyProductIds.length > 0) {
+      const placeholders = warrantyProductIds.map(() => '?').join(',');
+      const studioRows = await env.DB
+        .prepare(`SELECT productId, published FROM ProductStudio WHERE productId IN (${placeholders})`)
+        .bind(...warrantyProductIds)
+        .all<{ productId: string; published: string | null }>();
+      for (const row of studioRows.results || []) {
+        studioPublishedByProductId.set(row.productId, row.published);
+      }
+    }
+
     const revalidatedItems = await Promise.all(
       body.items.map(async (item) => {
         try {
+          const trimmedProductId = item.productId.trim();
           const resolved = await resolvePrice({
-            productId: item.productId.trim(),
+            productId: trimmedProductId,
             variantId: item.variantId && item.variantId.trim() ? item.variantId.trim() : null,
             settings: pricingContext,
             at: evaluatedAt,
             explicitDb: env.DB,
           });
 
-          const studio = item.warrantyName ? await env.DB.prepare('SELECT published FROM ProductStudio WHERE productId=?').bind(item.productId.trim()).first<{published:string | null}>() : null;
-          const warranty = resolveProductWarranty(studio?.published, item.warrantyName);
+          const studioPublished = item.warrantyName ? (studioPublishedByProductId.get(trimmedProductId) ?? null) : null;
+          const warranty = resolveProductWarranty(studioPublished, item.warrantyName);
           const price = resolved.effectivePrice + (warranty?.adjustment || 0);
           if (!Number.isSafeInteger(price) || price < 0) throw new Error('WARRANTY_UNAVAILABLE');
           const expected = typeof item.expectedPrice === 'number' ? item.expectedPrice : null;

@@ -345,6 +345,50 @@ export async function getAsset(db: D1Database, id: string) {
   if (!row) throw new MediaError('Không tìm thấy tệp.', 404);
   return row;
 }
+
+export interface ResolvedAssetUrl {
+  id: string;
+  kind: 'IMAGE' | 'VIDEO';
+  url: string | null;
+  thumbnailUrl: string | null;
+}
+
+/**
+ * Lightweight batched media URL resolver for public storefront reads.
+ * Avoids N+1 queries and skips `MediaUsage` counting + schema checks.
+ */
+export async function resolveAssetsByIds(db: D1Database, ids: string[]): Promise<Map<string, ResolvedAssetUrl>> {
+  const uniqueIds = [...new Set(ids.filter((id): id is string => typeof id === 'string' && id.length > 0))];
+  const map = new Map<string, ResolvedAssetUrl>();
+  if (uniqueIds.length === 0) return map;
+
+  const CHUNK_SIZE = 80;
+  for (let i = 0; i < uniqueIds.length; i += CHUNK_SIZE) {
+    const chunk = uniqueIds.slice(i, i + CHUNK_SIZE);
+    const placeholders = chunk.map(() => '?').join(',');
+    const rows = await db
+      .prepare(`SELECT id, storageKey, externalId, mimeType, provider, kind FROM MediaAsset WHERE id IN (${placeholders})`)
+      .bind(...chunk)
+      .all<{
+        id: string;
+        storageKey: string | null;
+        externalId: string | null;
+        mimeType: string | null;
+        provider: string;
+        kind: 'IMAGE' | 'VIDEO';
+      }>();
+    for (const row of rows.results || []) {
+      const pres = resolveMediaPresentation(row);
+      map.set(row.id, {
+        id: row.id,
+        kind: row.kind,
+        url: pres.url,
+        thumbnailUrl: pres.thumbnailUrl,
+      });
+    }
+  }
+  return map;
+}
 export async function listMedia(db: D1Database, input: unknown) {
   await ensureMediaFolderSchema(db);
   const query = mediaQuerySchema.parse(input);

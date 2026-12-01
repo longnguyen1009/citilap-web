@@ -92,7 +92,7 @@ export default async function CustomerStoriesPage({
             <p className="text-sm text-slate-500 mb-6">
               Hệ thống cơ sở dữ liệu hiện không khả dụng. Vui lòng thử lại sau giây lát.
             </p>
-            <Link
+            <Link prefetch={false}
               href="/"
               className="inline-flex items-center px-5 py-2.5 rounded-xl bg-blue-600 text-white font-medium text-sm hover:bg-blue-700 transition"
             >
@@ -151,11 +151,11 @@ export default async function CustomerStoriesPage({
       <div className="bg-white border-b border-gray-200 mb-6">
         <div className="container mx-auto px-4 max-w-[1370px]">
           <nav className="flex text-sm text-gray-500 py-3 font-medium items-center flex-wrap">
-            <Link href="/" className="hover:text-blue-600 transition">
+            <Link prefetch={false} href="/" className="hover:text-blue-600 transition">
               Trang chủ
             </Link>
             <ChevronRight className="w-4 h-4 mx-1.5 text-gray-400" />
-            <Link href="/news" className="hover:text-blue-600 transition">
+            <Link prefetch={false} href="/news" className="hover:text-blue-600 transition">
               Tin tức &amp; Đánh giá
             </Link>
             <ChevronRight className="w-4 h-4 mx-1.5 text-gray-400" />
@@ -177,7 +177,7 @@ export default async function CustomerStoriesPage({
         {/* Shared News Categories Filter Bar */}
         <div className="flex items-center justify-between gap-4 mb-6 flex-wrap">
           <div className="flex overflow-x-auto hide-scrollbar gap-2 pb-1">
-            <Link
+            <Link prefetch={false}
               href="/news"
               className="flex-shrink-0 px-4 py-2 rounded-full font-bold text-xs md:text-sm transition-all bg-white border border-gray-200 text-gray-700 hover:border-blue-600 hover:text-blue-600"
             >
@@ -186,7 +186,7 @@ export default async function CustomerStoriesPage({
             {categories.map((cat) => {
               const isSelected = expCategory?.id === cat.id;
               return (
-                <Link
+                <Link prefetch={false}
                   key={cat.id}
                   href={getPostCategoryHref(cat)}
                   className={`flex-shrink-0 px-4 py-2 rounded-full font-bold text-xs md:text-sm transition-all ${
@@ -221,7 +221,7 @@ export default async function CustomerStoriesPage({
         {totalPages > 1 && (
           <div className="flex justify-center items-center gap-2 mt-8">
             {page > 1 && (
-              <Link
+              <Link prefetch={false}
                 href={
                   page - 1 === 1
                     ? CUSTOMER_EXPERIENCE_BASE_PATH
@@ -237,7 +237,7 @@ export default async function CustomerStoriesPage({
               {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => {
                 const isCurrent = p === page;
                 return (
-                  <Link
+                  <Link prefetch={false}
                     key={p}
                     href={
                       p === 1
@@ -257,7 +257,7 @@ export default async function CustomerStoriesPage({
             </div>
 
             {page < totalPages && (
-              <Link
+              <Link prefetch={false}
                 href={`${CUSTOMER_EXPERIENCE_BASE_PATH}?page=${page + 1}`}
                 className="px-3.5 py-2 rounded-xl border border-gray-200 bg-white text-xs font-bold text-gray-700 hover:bg-gray-50 transition"
               >

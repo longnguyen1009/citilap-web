@@ -5,7 +5,7 @@ import type { D1Database } from '@cloudflare/workers-types';
 import { pageStudioWriteSchema, type PageDocument, type PageType } from '../../contracts/cms/page';
 import { RESERVED_SLUGS } from '../../contracts/cms/post';
 import { sanitizeHtml } from '../../lib/sanitize-html';
-import { MediaError, mediaDetail, type MediaEnvironment } from './media-library.service';
+import { MediaError, mediaDetail, resolveAssetsByIds, type MediaEnvironment } from './media-library.service';
 
 import { contentAssets } from './content-media.service';
 
@@ -324,8 +324,8 @@ async function toPublicPage(db: D1Database, id: string, revision: number, update
   const d = await publishedDocument<PageDocument>(db, 'Page', id, revision);
   let ogImageUrl: string | null = null;
   if (d.seo.ogImageAssetId) {
-    const { asset } = await mediaDetail(db, d.seo.ogImageAssetId);
-    ogImageUrl = asset.url;
+    const assets = await resolveAssetsByIds(db, [d.seo.ogImageAssetId]);
+    ogImageUrl = assets.get(d.seo.ogImageAssetId)?.url ?? null;
   }
   return {
     id,

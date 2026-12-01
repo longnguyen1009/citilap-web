@@ -6,10 +6,13 @@ export async function GET() {
   try {
     const env = await mediaEnvironment();
     const data = await getPublicStorefrontSettings(env.DB);
-    return NextResponse.json({
-      success: true,
-      data,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        data,
+      },
+      { headers: { 'Cache-Control': 'public, max-age=60, s-maxage=120, stale-while-revalidate=300' } },
+    );
   } catch (error) {
     if (error instanceof SettingsError) {
       return NextResponse.json(

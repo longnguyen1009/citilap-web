@@ -60,10 +60,24 @@ export async function getHotSaleCampaigns(context?: PriceEvaluationContext, at =
     orderBy: { startAt: 'asc' },
   });
   const ids = [...new Set(campaigns.flatMap(c => c.items.map(i => i.productId)))];
-  const rows = ids.length ? await prisma.product.findMany({
-    where: { id: { in: ids }, status: { in: ['ACTIVE', 'active'] }, deletedAt: null, NOT: { studio: { is: { published: null } } } },
-    include: { category: true, brandRel: true, productImages: true, studio: true, variants: { where: { status: { in: ['ACTIVE', 'active'] } } } },
-  }) : [];
+  // Chunk IN(...) to <= 80 items to stay safely below D1's 100 SQL bound-parameter limit,
+  // and select only studio.published (never studio.draft).
+  const D1_CHUNK_SIZE = 80;
+  const rows = [];
+  for (let i = 0; i < ids.length; i += D1_CHUNK_SIZE) {
+    const chunk = ids.slice(i, i + D1_CHUNK_SIZE);
+    const batch = await prisma.product.findMany({
+      where: { id: { in: chunk }, status: { in: ['ACTIVE', 'active'] }, deletedAt: null, NOT: { studio: { is: { published: null } } } },
+      include: {
+        category: true,
+        brandRel: true,
+        productImages: true,
+        studio: { select: { published: true } },
+        variants: { where: { status: { in: ['ACTIVE', 'active'] } } },
+      },
+    });
+    rows.push(...batch);
+  }
   const byId = new Map(rows.map(row => [row.id, row]));
 
   const campaignSlots = campaigns.flatMap(c => getCampaignWindows(c)

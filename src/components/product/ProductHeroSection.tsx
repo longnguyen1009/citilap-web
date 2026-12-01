@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from 'next/navigation';
 import {
@@ -25,11 +25,12 @@ import ProductTrustBadges from "./ProductTrustBadges";
 import ProductAccessoriesCombo, {
   type AccessoryItem,
 } from "./ProductAccessoriesCombo";
-import ProductQuickCheckoutModal from "./ProductQuickCheckoutModal";
 import ProductFloatingBar from "./ProductFloatingBar";
-import InstallmentCalculatorModal from "./InstallmentCalculatorModal";
 import type { PublicStorefrontSettings } from '@/contracts/cms/settings';
 import { BrandLogo } from '@/components/ui/BrandLogo';
+
+const ProductQuickCheckoutModal = lazy(() => import("./ProductQuickCheckoutModal"));
+const InstallmentCalculatorModal = lazy(() => import("./InstallmentCalculatorModal"));
 
 export interface HeroVariantItem {
   productName?: string;
@@ -836,33 +837,41 @@ export default function ProductHeroSection({
       {/* ========================================================= */}
       {/* MODAL 1: ĐẶT HÀNG NHANH 1 PHÚT                             */}
       {/* ========================================================= */}
-      {isQuickCheckoutOpen && <ProductQuickCheckoutModal
-        isOpen={isQuickCheckoutOpen}
-        onClose={() => setIsQuickCheckoutOpen(false)}
-        productInfo={{
-          id: productId,
-          items: [{productId,variantId:selectedVariant?.id || null,warrantyName:selectedWarranty?.name || null,quantity:1}, ...accessories.filter(item => selectedAccessoryIds.includes(item.id)).map(item => ({productId:item.id,variantId:item.variantId || null,quantity:1}))],
-          name: selectedProductName,
-          image: activeImage,
-          variantLabel: selectedVariant?.name,
-          colorLabel: selectedColor?.name,
-          warrantyLabel: selectedWarranty?.name,
-          accessoriesLabels: selectedAccessoryIds
-            .map((id) => accessories.find((a) => a.id === id)?.name)
-            .filter(Boolean) as string[],
-          totalPrice,
-        }}
-      />}
+      {isQuickCheckoutOpen && (
+        <Suspense fallback={null}>
+          <ProductQuickCheckoutModal
+            isOpen={isQuickCheckoutOpen}
+            onClose={() => setIsQuickCheckoutOpen(false)}
+            productInfo={{
+              id: productId,
+              items: [{productId,variantId:selectedVariant?.id || null,warrantyName:selectedWarranty?.name || null,quantity:1}, ...accessories.filter(item => selectedAccessoryIds.includes(item.id)).map(item => ({productId:item.id,variantId:item.variantId || null,quantity:1}))],
+              name: selectedProductName,
+              image: activeImage,
+              variantLabel: selectedVariant?.name,
+              colorLabel: selectedColor?.name,
+              warrantyLabel: selectedWarranty?.name,
+              accessoriesLabels: selectedAccessoryIds
+                .map((id) => accessories.find((a) => a.id === id)?.name)
+                .filter(Boolean) as string[],
+              totalPrice,
+            }}
+          />
+        </Suspense>
+      )}
 
       {/* ========================================================= */}
       {/* MODAL 2: BẢNG TÍNH TRẢ GÓP 0% TƯƠNG TÁC                    */}
       {/* ========================================================= */}
-      {isInstallmentOpen && <InstallmentCalculatorModal
-        isOpen={isInstallmentOpen}
-        onClose={() => setIsInstallmentOpen(false)}
-        price={totalPrice}
-        productName={selectedProductName}
-      />}
+      {isInstallmentOpen && (
+        <Suspense fallback={null}>
+          <InstallmentCalculatorModal
+            isOpen={isInstallmentOpen}
+            onClose={() => setIsInstallmentOpen(false)}
+            price={totalPrice}
+            productName={selectedProductName}
+          />
+        </Suspense>
+      )}
     </section>
   );
 }

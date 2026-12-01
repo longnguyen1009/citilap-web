@@ -9,12 +9,13 @@ async function GETHandler(_request: Request, { params }: { params: Promise<{ id:
     const { createPrismaD1Client } = await import('@/lib/prisma');
     const { mediaEnvironment } = await import('@/server/media-http');
     const prisma = createPrismaD1Client((await mediaEnvironment()).DB);
+    const isAdmin = await isAdminRequest(_request);
     const product = await prisma.product.findFirst({
-      where: (await isAdminRequest(_request)) ? { id } : { id, status: { in: ["ACTIVE", "active"] } },
+      where: isAdmin ? { id } : { id, status: { in: ["ACTIVE", "active"] } },
       include: {
         category: true,
         variants: {
-          where: (await isAdminRequest(_request)) ? undefined : { status: { in: ["ACTIVE", "active"] } },
+          where: isAdmin ? undefined : { status: { in: ["ACTIVE", "active"] } },
           orderBy: { createdAt: "asc" },
         },
         productImages: {
@@ -28,7 +29,10 @@ async function GETHandler(_request: Request, { params }: { params: Promise<{ id:
     const activeImages = productImages && productImages.length > 0
       ? JSON.stringify(productImages.map(img => img.url || getPublicMediaUrl(img.r2Key)))
       : images;
-    return NextResponse.json({ success: true, data: { id: productId, name, slug, description, contentHtml: contentHtml ? sanitizeHtml(contentHtml) : null, brand, model, series, warranty, condition, origin, price, originalPrice, images: activeImages, stock, specs, tags, category: category ? { id: category.id, name: category.name, slug: category.slug } : null, variants: variants.map(({ id, sku, name, options, price, originalPrice, image }) => ({ id, sku, name, options, price, originalPrice, image })) } });
+    return NextResponse.json(
+      { success: true, data: { id: productId, name, slug, description, contentHtml: contentHtml ? sanitizeHtml(contentHtml) : null, brand, model, series, warranty, condition, origin, price, originalPrice, images: activeImages, stock, specs, tags, category: category ? { id: category.id, name: category.name, slug: category.slug } : null, variants: variants.map(({ id, sku, name, options, price, originalPrice, image }) => ({ id, sku, name, options, price, originalPrice, image })) } },
+      { headers: { 'Cache-Control': isAdmin ? 'private, no-store' : 'public, max-age=30, s-maxage=60, stale-while-revalidate=300' } },
+    );
   } catch (error) {
     console.error("Failed to fetch product:", error);
     return NextResponse.json({ success: false, error: "Không thể tải sản phẩm" }, { status: 500 });

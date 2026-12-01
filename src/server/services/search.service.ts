@@ -457,9 +457,11 @@ export async function searchProducts(
 ): Promise<SearchResult> {
   if (client !== prisma || pricingContext) return computeSearchProducts(options, client, pricingContext, at);
   const db = getD1Database() ?? (await mediaEnvironment()).DB;
-  const boundClient = getPrismaClient(db);
-  const result = await readSearchPage(db, options, at, async () => computeSearchProducts(options, boundClient, await getStorefrontPricingContext(db, at), at, true));
-  return { ...result, products: await searchImages(result.products, boundClient) };
+  // Defer Prisma WASM initialization & D1 queries strictly to cache misses.
+  return readSearchPage(db, options, at, async () => {
+    const boundClient = getPrismaClient(db);
+    return computeSearchProducts(options, boundClient, await getStorefrontPricingContext(db, at), at, true);
+  });
 }
 
 async function computeSearchProducts(
@@ -1092,25 +1094,41 @@ async function computeSearchProducts(
   const rawPagedList = (allResults ? processedProducts : processedProducts.slice(startIndex, startIndex + pageSize)).map((p) => p.product);
   return {
     query: cleanQuery,
-    products: allResults ? rawPagedList : await searchImages(rawPagedList, client),
+    products: await searchImages(rawPagedList, client),
     totalCount, page, pageSize, totalPages, facets,
   };
 }
 
 async function searchImages(rawPagedList: HomepageProduct[], client: PrismaClient) {
-  // Fetch image relations only for the visible page (at most 48 D1 parameters).
-  const imageRows = rawPagedList.length ? await client.product.findMany({
-    where: { id: { in: rawPagedList.map(p => p.id) } },
-    select: { id: true, images: true, productImages: {
-      orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }], take: 1,
-    } },
-  }) : [];
+  if (rawPagedList.length === 0) return rawPagedList;
+  const ids = rawPagedList.map(p => p.id);
+  const CHUNK_SIZE = 80;
+  const chunks: string[][] = [];
+  for (let i = 0; i < ids.length; i += CHUNK_SIZE) {
+    chunks.push(ids.slice(i, i + CHUNK_SIZE));
+  }
+  const batches = await Promise.all(
+    chunks.map((chunk) =>
+      client.product.findMany({
+        where: { id: { in: chunk } },
+        select: {
+          id: true,
+          images: true,
+          productImages: {
+            orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }],
+            take: 1,
+          },
+        },
+      }),
+    ),
+  );
+  const imageRows = batches.flat();
   const images = new Map(imageRows.map(row => [row.id, resolvePrimaryImageUrl(row)]));
-  return rawPagedList.map(product => ({ ...product,
+  return rawPagedList.map(product => ({
+    ...product,
     image: images.get(product.id) ?? product.image,
     primaryImage: images.get(product.id) ?? product.primaryImage,
   }));
-
 }
 
 /**
@@ -1134,10 +1152,28 @@ export async function getSearchSuggestions(
     };
   }
 
-  // 1. Run search query with limit
-  const searchResult = await searchProducts({ query: cleanQuery, limit: Math.min(10, limit) }, client);
+  const lowerQuery = cleanQuery.toLowerCase();
 
-  // 2. Map suggestion items
+  // Run product search, brand lookup, and active category tree in parallel (eliminates sequential waterfall & duplicate Category query).
+  const [searchResult, brands, categoryTree] = await Promise.all([
+    searchProducts({ query: cleanQuery, limit: Math.min(10, limit) }, client),
+    client.brand.findMany({
+      where: {
+        status: "ACTIVE",
+        OR: [
+          { name: { contains: cleanQuery } },
+          { slug: { contains: cleanQuery } },
+        ],
+      },
+      select: { id: true, name: true, slug: true },
+      take: 3,
+    }),
+    client.category.findMany({
+      where: { status: "ACTIVE" },
+      select: { id: true, name: true, slug: true, parentId: true },
+    }),
+  ]);
+
   const products: SearchSuggestionItem[] = searchResult.products.slice(0, limit).map((p) => {
     const specsParts = [p.specs.cpu, p.specs.ram, p.specs.gpu].filter(Boolean);
     const specsSummary = specsParts.length > 0 ? specsParts.join(" · ") : undefined;
@@ -1158,38 +1194,20 @@ export async function getSearchSuggestions(
     };
   });
 
-  // 3. Find matching Brands (take 3)
-  const brands = await client.brand.findMany({
-    where: {
-      status: "ACTIVE",
-      OR: [
-        { name: { contains: cleanQuery } },
-        { slug: { contains: cleanQuery } },
-      ],
-    },
-    select: { id: true, name: true, slug: true },
-    take: 3,
-  });
+  const matchingCategories = categoryTree
+    .filter((c) => c.name.toLowerCase().includes(lowerQuery) || c.slug.toLowerCase().includes(lowerQuery))
+    .slice(0, 3);
 
-  // 4. Find matching Categories (take 3)
-  const categories = await client.category.findMany({
-    where: {
-      status: "ACTIVE",
-      OR: [
-        { name: { contains: cleanQuery } },
-        { slug: { contains: cleanQuery } },
-      ],
-    },
-    select: { id: true, name: true, slug: true },
-    take: 3,
-  });
-
-  const categoryTree = await client.category.findMany({where:{status:'ACTIVE'},select:{id:true,slug:true,parentId:true}});
   return {
     query: cleanQuery,
     products,
     brands,
-    categories: categories.map(c => ({...c,href:categoryHref(categoryTree.find(node=>node.id===c.id)!,categoryTree)})),
+    categories: matchingCategories.map((c) => ({
+      id: c.id,
+      name: c.name,
+      slug: c.slug,
+      href: categoryHref(c, categoryTree),
+    })),
     totalMatches: searchResult.totalCount,
   };
 }

@@ -603,7 +603,7 @@ export default async function ProductDetailPage({
         <div className="w-full min-w-0 mx-auto max-w-[1370px] px-3 md:px-4">
           <ol className="flex items-center text-xs sm:text-sm text-gray-500 py-0.5 font-medium overflow-x-auto overscroll-x-contain whitespace-nowrap hide-scrollbar">
             <li className="shrink-0">
-              <Link href="/" className="inline-flex min-h-11 items-center hover:text-blue-600 transition">
+              <Link prefetch={false} href="/" className="inline-flex min-h-11 items-center hover:text-blue-600 transition">
                 Trang chủ
               </Link>
             </li>
@@ -612,7 +612,7 @@ export default async function ProductDetailPage({
               return (
                 <li key={c.id} className={`${isLastCat ? "flex" : "hidden sm:flex"} items-center shrink-0`}>
                   <ChevronRight className="w-3.5 h-3.5 mx-1 sm:mx-1.5 text-gray-400 shrink-0" aria-hidden="true" />
-                  <Link href={c.href} className="inline-flex min-h-11 items-center hover:text-blue-600 transition">{c.name}</Link>
+                  <Link prefetch={false} href={c.href} className="inline-flex min-h-11 items-center hover:text-blue-600 transition">{c.name}</Link>
                 </li>
               );
             })}
@@ -778,7 +778,7 @@ async function RelatedProductsStream({
           </p>
         </div>
         {categorySlug && (
-          <Link
+          <Link prefetch={false}
             href={categoryUrl}
             className="inline-flex min-h-11 items-center gap-1 text-xs font-bold text-blue-600 hover:text-blue-800 transition shrink-0 whitespace-nowrap"
           >

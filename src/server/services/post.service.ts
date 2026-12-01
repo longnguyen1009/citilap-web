@@ -4,7 +4,7 @@ import { adminActor, adminAuditStatements } from '../admin-context';
 import type { D1Database } from '@cloudflare/workers-types';
 import { blankPost, postStudioWriteSchema, postCategoryWriteSchema, RESERVED_SLUGS, type PostDocument } from '../../contracts/cms/post';
 import { sanitizeHtml } from '../../lib/sanitize-html';
-import { MediaError, mediaDetail, type MediaEnvironment } from './media-library.service';
+import { MediaError, mediaDetail, resolveAssetsByIds, type MediaEnvironment } from './media-library.service';
 
 import { contentAssets } from './content-media.service';
 
@@ -352,10 +352,7 @@ export async function publicPostList(db: D1Database, opts: { categoryId?: string
   ]);
   const total = countRow?.total ?? 0;
 
-  // Resolve list items concurrently instead of one post (and its ~5 lookups) at a time.
-  const items = await Promise.all(
-    (rows.results || []).map((r) => toPublicPost(db, r.id, r.publishedRevision, r.updatedAt, r.publishedAt)),
-  );
+  const items = await toPublicPostsBatch(db, rows.results || [], false);
   return { items, total, page, limit, totalPages: Math.max(1, Math.ceil(total / limit)) };
 }
 
@@ -367,86 +364,134 @@ export async function publicFeaturedPosts(db: D1Database, limit = 3) {
     ORDER BY s.publicUpdatedAt DESC, p.id DESC
     LIMIT ?
   `).bind(limit).all<{ id: string; publishedRevision: number; updatedAt: string; publishedAt: string }>();
-  return Promise.all((rows.results || []).map((r) => toPublicPost(db, r.id, r.publishedRevision, r.updatedAt, r.publishedAt)));
+  return toPublicPostsBatch(db, rows.results || [], false);
+}
+
+interface PostMetaRow {
+  id: string;
+  publishedRevision: number;
+  updatedAt: string;
+  publishedAt: string;
+}
+
+/**
+ * Batched public post resolver: replaces O(N * (3 * media + category + related)) queries
+ * with at most 3 batched D1 queries (MediaAsset, PostCategory, Product) regardless of page size.
+ */
+async function toPublicPostsBatch(db: D1Database, rows: PostMetaRow[], includeContentHtml: boolean) {
+  if (rows.length === 0) return [];
+  const docs = await Promise.all(
+    rows.map((r) => publishedDocument<PostDocument>(db, 'Post', r.id, r.publishedRevision)),
+  );
+
+  const allAssetIds: string[] = [];
+  const allCategoryIds: string[] = [];
+  const allRelatedProductIds: string[] = [];
+
+  for (const d of docs) {
+    const rawGallery = Array.isArray(d.galleryImages) ? d.galleryImages.filter((g) => Boolean(g?.assetId)) : [];
+    const effectiveCover = d.coverImage || (rawGallery[0] ? { assetId: rawGallery[0].assetId, alt: rawGallery[0].alt || d.title } : null);
+    if (effectiveCover?.assetId) allAssetIds.push(effectiveCover.assetId);
+    if (d.seo.ogImageAssetId) allAssetIds.push(d.seo.ogImageAssetId);
+    for (const g of rawGallery) allAssetIds.push(g.assetId);
+    if (d.categoryId) allCategoryIds.push(d.categoryId);
+    if (Array.isArray(d.relatedProductIds)) allRelatedProductIds.push(...d.relatedProductIds);
+  }
+
+  const uniqueCatIds = [...new Set(allCategoryIds)];
+  const uniqueRelatedIds = [...new Set(allRelatedProductIds)];
+
+  const [assetsById, categoriesById, allowedProductIds] = await Promise.all([
+    resolveAssetsByIds(db, allAssetIds),
+    (async () => {
+      const map = new Map<string, { id: string; name: string; slug: string }>();
+      if (uniqueCatIds.length === 0) return map;
+      for (let i = 0; i < uniqueCatIds.length; i += 80) {
+        const chunk = uniqueCatIds.slice(i, i + 80);
+        const catRows = await db
+          .prepare(`SELECT id, name, slug FROM PostCategory WHERE status='ACTIVE' AND id IN (${chunk.map(() => '?').join(',')})`)
+          .bind(...chunk)
+          .all<{ id: string; name: string; slug: string }>();
+        for (const c of catRows.results || []) map.set(c.id, c);
+      }
+      return map;
+    })(),
+    (async () => {
+      const allowed = new Set<string>();
+      if (uniqueRelatedIds.length === 0) return allowed;
+      for (let i = 0; i < uniqueRelatedIds.length; i += 80) {
+        const chunk = uniqueRelatedIds.slice(i, i + 80);
+        const prodRows = await db
+          .prepare(`SELECT p.id FROM Product p LEFT JOIN ProductStudio s ON s.productId=p.id WHERE p.id IN (${chunk.map(() => '?').join(',')}) AND p.status='ACTIVE' AND p.deletedAt IS NULL AND (s.productId IS NULL OR s.published IS NOT NULL)`)
+          .bind(...chunk)
+          .all<{ id: string }>();
+        for (const p of prodRows.results || []) allowed.add(p.id);
+      }
+      return allowed;
+    })(),
+  ]);
+
+  return rows.map((r, index) => {
+    const d = docs[index];
+    const rawGallery = Array.isArray(d.galleryImages) ? d.galleryImages.filter((g) => Boolean(g?.assetId)) : [];
+    const effectiveCover = d.coverImage || (rawGallery[0] ? { assetId: rawGallery[0].assetId, alt: rawGallery[0].alt || d.title } : null);
+
+    let coverImage: { url: string; alt: string; thumbnailUrl?: string } | null = null;
+    if (effectiveCover) {
+      const coverAsset = assetsById.get(effectiveCover.assetId);
+      if (coverAsset?.url) {
+        coverImage = {
+          url: coverAsset.url,
+          alt: effectiveCover.alt || d.title,
+          thumbnailUrl: coverAsset.thumbnailUrl || coverAsset.url,
+        };
+      }
+    }
+
+    const galleryImages = rawGallery
+      .map((g, idx) => {
+        const resolved = assetsById.get(g.assetId);
+        if (!resolved?.url) return null;
+        return {
+          url: resolved.url,
+          alt: g.alt || `${d.title} - ảnh ${idx + 1}`,
+          thumbnailUrl: resolved.thumbnailUrl || resolved.url,
+        };
+      })
+      .filter((img): img is { url: string; alt: string; thumbnailUrl: string } => img !== null);
+
+    let ogImageUrl: string | null = null;
+    if (d.seo.ogImageAssetId) {
+      ogImageUrl = assetsById.get(d.seo.ogImageAssetId)?.url ?? null;
+    } else if (coverImage) {
+      ogImageUrl = coverImage.url;
+    }
+
+    const category = d.categoryId ? (categoriesById.get(d.categoryId) ?? null) : null;
+    const relatedProductIds = (d.relatedProductIds || []).filter((pid) => allowedProductIds.has(pid));
+
+    return {
+      id: r.id,
+      slug: d.slug,
+      title: d.title,
+      excerpt: d.excerpt,
+      contentHtml: includeContentHtml ? d.contentHtml : '',
+      authorName: d.authorName,
+      isFeatured: d.isFeatured,
+      category,
+      coverImage,
+      galleryImages,
+      seo: { title: d.seo.title || d.title, description: d.seo.description || d.excerpt, ogImageUrl },
+      relatedProductIds,
+      publishedAt: r.publishedAt,
+      updatedAt: r.updatedAt,
+    };
+  });
 }
 
 async function toPublicPost(db: D1Database, id: string, revision: number, updatedAt: string, publishedAt: string) {
-  const d = await publishedDocument<PostDocument>(db, 'Post', id, revision);
-  const rawGallery = Array.isArray(d.galleryImages) ? d.galleryImages.filter((g) => Boolean(g?.assetId)) : [];
-  const effectiveCover = d.coverImage || (rawGallery[0] ? { assetId: rawGallery[0].assetId, alt: rawGallery[0].alt || d.title } : null);
-
-  // Dedupe media lookups across cover + gallery + og
-  const uniqueGalleryIds = [...new Set(rawGallery.map((g) => g.assetId).filter((aid) => aid !== effectiveCover?.assetId))];
-
-  // Independent lookups run in parallel: each D1 call is a network round trip from the edge.
-  const [coverAsset, ogAsset, categoryRow, relatedProductIds, extraGalleryAssets] = await Promise.all([
-    effectiveCover ? mediaDetail(db, effectiveCover.assetId).then((r) => r.asset).catch(() => null) : Promise.resolve(null),
-    d.seo.ogImageAssetId ? mediaDetail(db, d.seo.ogImageAssetId).then((r) => r.asset).catch(() => null) : Promise.resolve(null),
-    d.categoryId
-      ? db.prepare("SELECT id, name, slug FROM PostCategory WHERE id=? AND status='ACTIVE'").bind(d.categoryId).first<{ id: string; name: string; slug: string }>()
-      : Promise.resolve(null),
-    publicRelatedIds(db, d.relatedProductIds),
-    Promise.all(
-      uniqueGalleryIds.map((aid) =>
-        mediaDetail(db, aid).then((r) => ({ id: aid, asset: r.asset })).catch(() => ({ id: aid, asset: null })),
-      ),
-    ),
-  ]);
-
-  const assetById = new Map<string, { url: string; thumbnailUrl?: string }>();
-  if (effectiveCover && coverAsset?.url) {
-    assetById.set(effectiveCover.assetId, { url: coverAsset.url, thumbnailUrl: coverAsset.thumbnailUrl || coverAsset.url });
-  }
-  for (const item of extraGalleryAssets) {
-    if (item.asset?.url) {
-      assetById.set(item.id, { url: item.asset.url, thumbnailUrl: item.asset.thumbnailUrl || item.asset.url });
-    }
-  }
-
-  let coverImage: { url: string; alt: string; thumbnailUrl?: string } | null = null;
-  if (effectiveCover && coverAsset?.url) {
-    coverImage = { url: coverAsset.url, alt: effectiveCover.alt || d.title, thumbnailUrl: coverAsset.thumbnailUrl || coverAsset.url };
-  }
-
-  const galleryImages = rawGallery
-    .map((g, idx) => {
-      const resolved = assetById.get(g.assetId);
-      if (!resolved?.url) return null;
-      return {
-        url: resolved.url,
-        alt: g.alt || `${d.title} - ảnh ${idx + 1}`,
-        thumbnailUrl: resolved.thumbnailUrl || resolved.url,
-      };
-    })
-    .filter((img): img is { url: string; alt: string; thumbnailUrl: string } => img !== null);
-
-  let ogImageUrl: string | null = null;
-  if (d.seo.ogImageAssetId) {
-    ogImageUrl = ogAsset?.url ?? null;
-  } else if (coverImage) {
-    ogImageUrl = coverImage.url;
-  }
-
-  const category: { id: string; name: string; slug: string } | null = categoryRow ?? null;
-
-  // Published-only product resolution happens in the storefront page (via the catalog
-  // adapter), not here — this service only persists the ordered id list.
-  return {
-    id,
-    slug: d.slug,
-    title: d.title,
-    excerpt: d.excerpt,
-    contentHtml: d.contentHtml,
-    authorName: d.authorName,
-    isFeatured: d.isFeatured,
-    category,
-    coverImage,
-    galleryImages,
-    seo: { title: d.seo.title || d.title, description: d.seo.description || d.excerpt, ogImageUrl },
-    relatedProductIds,
-    publishedAt,
-    updatedAt,
-  };
+  const [post] = await toPublicPostsBatch(db, [{ id, publishedRevision: revision, updatedAt, publishedAt }], true);
+  return post;
 }
 
 // --- Post categories (distinct from product Category) ---
@@ -487,10 +532,3 @@ export async function deletePostCategory(db: D1Database, id: string) {
 }
 
 export { blankPost };
-
-async function publicRelatedIds(db: D1Database, ids: string[]) {
-  if (!ids.length) return [];
-  const rows = await db.prepare(`SELECT p.id FROM Product p LEFT JOIN ProductStudio s ON s.productId=p.id WHERE p.id IN (${ids.map(() => '?').join(',')}) AND p.status='ACTIVE' AND p.deletedAt IS NULL AND (s.productId IS NULL OR s.published IS NOT NULL)`).bind(...ids).all<{id:string}>();
-  const allowed = new Set(rows.results.map(r => r.id));
-  return ids.filter(id => allowed.has(id));
-}

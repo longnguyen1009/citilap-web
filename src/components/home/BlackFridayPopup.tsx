@@ -226,7 +226,7 @@ export default function BlackFridayPopup({ config }: BlackFridayPopupProps) {
               />
             </a>
           ) : (
-            <Link
+            <Link prefetch={false}
               ref={ctaRef}
               href={ctaHref}
               onClick={closePopup}
@@ -413,7 +413,7 @@ export default function BlackFridayPopup({ config }: BlackFridayPopupProps) {
                 <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               </a>
             ) : (
-              <Link
+              <Link prefetch={false}
                 ref={ctaRef}
                 href={ctaHref}
                 onClick={closePopup}

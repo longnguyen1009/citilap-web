@@ -25,7 +25,8 @@ const VERSION_KEY = 'citilap:cms-version';
 const MIN_CACHE_TTL_SECONDS = 60;
 const EDGE_VERSION_TTL_SECONDS = 60;
 const MEM_VERSION_TTL_MS = 60_000;
-const MEM_DATA_TTL_MS = 60_000;
+const MIN_MEM_DATA_TTL_MS = 15_000;
+const MAX_MEM_DATA_TTL_MS = 300_000;
 const MEM_DATA_MAX_ENTRIES = 256;
 
 let memVersion: { value: string; expiresAt: number } | null = null;
@@ -100,12 +101,13 @@ export async function bumpCmsVersion(kv?: KvLike | null): Promise<void> {
   }
 }
 
-function rememberInMemory(key: string, value: unknown, now = Date.now()) {
+function rememberInMemory(key: string, value: unknown, ttlSeconds: number, now = Date.now()) {
   if (memData.size >= MEM_DATA_MAX_ENTRIES) {
     const oldest = memData.keys().next().value;
     if (oldest) memData.delete(oldest);
   }
-  memData.set(key, { value, expiresAt: now + MEM_DATA_TTL_MS });
+  const ttlMs = Math.min(MAX_MEM_DATA_TTL_MS, Math.max(MIN_MEM_DATA_TTL_MS, ttlSeconds * 1000));
+  memData.set(key, { value, expiresAt: now + ttlMs });
 }
 
 /** Keep background cache writes alive after the response without making the render wait for them. */
@@ -124,7 +126,12 @@ async function runInBackground(task: Promise<unknown>): Promise<void> {
 }
 
 /** Cache a JSON-serialisable loader result (including `null`) for `ttlSeconds` in isolate memory + Cloudflare Cache API. */
-export async function cachedJson<T>(name: string, ttlSeconds: number, loader: () => Promise<T>): Promise<T> {
+export async function cachedJson<T>(
+  name: string,
+  ttlSeconds: number,
+  loader: () => Promise<T>,
+  isFresh?: (value: T) => boolean,
+): Promise<T> {
   const kv = await getCacheKv();
   const edgeCache = getEdgeCache();
   if (!kv && !edgeCache) return loader();
@@ -132,7 +139,10 @@ export async function cachedJson<T>(name: string, ttlSeconds: number, loader: ()
   const key = `citilap:${BUILD_ID}:${ver}:${name}`;
   const memHit = memData.get(key);
   if (memHit && memHit.expiresAt > Date.now()) {
-    return memHit.value as T;
+    const candidate = memHit.value as T;
+    if (!isFresh || isFresh(candidate)) {
+      return candidate;
+    }
   }
   // Note: no cross-request promise sharing here; Workers ties I/O to the request that started it
   // and aborted prefetches would leave other waiters hanging. React `cache()` dedupes per request.
@@ -141,15 +151,15 @@ export async function cachedJson<T>(name: string, ttlSeconds: number, loader: ()
       const cached = await edgeCache.match(edgeCacheRequest('json', key));
       if (cached) {
         const hit = (await cached.json()) as { v: T } | null;
-        if (hit && 'v' in hit) {
-          rememberInMemory(key, hit.v);
+        if (hit && 'v' in hit && (!isFresh || isFresh(hit.v))) {
+          rememberInMemory(key, hit.v, ttlSeconds);
           return hit.v;
         }
       }
     } catch { /* fall through to loader */ }
   }
   const value = await loader();
-  rememberInMemory(key, value);
+  rememberInMemory(key, value, ttlSeconds);
   if (edgeCache) {
     const effectiveTtl = Math.max(MIN_CACHE_TTL_SECONDS, ttlSeconds);
     // Cache writes are best effort and must not delay the response.

@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
-import { trackStorefront } from '@/lib/storefront-metrics';
+import { trackStorefront, trackStorefrontBatch, type StorefrontEvent } from '@/lib/storefront-metrics';
 
 export default function StorefrontMetrics() {
   const pathname = usePathname();
@@ -9,9 +9,10 @@ export default function StorefrontMetrics() {
   useEffect(() => {
     if (previous.current === pathname) return;
     previous.current = pathname;
-    trackStorefront('page_view');
-    if (/^\/(?:laptop|phu-kien|san-pham)\/[^/]+$/.test(pathname)) trackStorefront('view_item');
-    if (pathname === '/checkout') trackStorefront('begin_checkout');
+    const events: StorefrontEvent[] = ['page_view'];
+    if (/^\/(?:laptop|phu-kien|san-pham)\/[^/]+$/.test(pathname)) events.push('view_item');
+    if (pathname === '/checkout') events.push('begin_checkout');
+    trackStorefrontBatch(events);
   }, [pathname]);
   useEffect(() => {
     const click = (event: MouseEvent) => {

@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, useMemo, useCallback, useRef, ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { trackStorefront } from '@/lib/storefront-metrics';
 
 export interface CartItem {
@@ -38,11 +39,16 @@ interface CartContextType {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
   const [validation, setValidation] = useState({key:'',status:'pending',error:''});
   const requestNumber = useRef(0);
+  const cartRef = useRef<CartItem[]>(cart);
+  cartRef.current = cart;
+  const lastValidatedKeyRef = useRef<string>('');
   const cartKey = JSON.stringify(cart.map(i=>[i.id,i.productId,i.variantId || null,i.warrantyName || null,i.quantity,i.price]));
+  const isCartOrCheckoutRoute = /^\/(cart|checkout)(\/|$)/.test(pathname || '');
 
   // Load from local storage after mount (useEffect keeps SSR hydration safe:
   // server and client both start with [] before the saved cart is applied)
@@ -133,15 +139,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
   };
 
   const revalidateCart = useCallback(async () => {
-    if (!isLoaded || cart.length === 0) return;
+    const currentCart = cartRef.current;
+    if (!isLoaded || currentCart.length === 0) return;
     const number = ++requestNumber.current;
+    lastValidatedKeyRef.current = cartKey;
     setValidation({key:cartKey,status:'pending',error:''});
     try {
       const res = await fetch("/api/cart/revalidate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          items: cart.map((i) => ({
+          items: currentCart.map((i) => ({
             id: i.id,
             productId: i.productId,
             variantId: i.variantId || null,
@@ -158,9 +166,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
           items: Array<{ id: string; price?: number; available: boolean; unavailableReason?: string }>;
         };
         if (data.success && Array.isArray(data.items)) {
-          if (data.items.length !== cart.length || cart.some(i=>!data.items.some(s=>s.id===i.id))) throw new Error('INVALID_CART_RESPONSE');
+          if (data.items.length !== currentCart.length || currentCart.some(i=>!data.items.some(s=>s.id===i.id))) throw new Error('INVALID_CART_RESPONSE');
           if (data.items.some(s=>typeof s.available!=='boolean' || (s.available && (!Number.isSafeInteger(s.price) || s.price!<0)))) throw new Error('INVALID_CART_RESPONSE');
           if (number !== requestNumber.current) return;
+          let resolvedKey = cartKey;
           setCart((prev) => {
             if (JSON.stringify(prev.map(i=>[i.id,i.productId,i.variantId || null,i.warrantyName || null,i.quantity,i.price])) !== cartKey) return prev;
             const next = prev.map((item) => {
@@ -176,18 +185,26 @@ export function CartProvider({ children }: { children: ReactNode }) {
               }
               return item;
             });
+            resolvedKey = JSON.stringify(next.map(i=>[i.id,i.productId,i.variantId || null,i.warrantyName || null,i.quantity,i.price]));
+            lastValidatedKeyRef.current = resolvedKey;
             return JSON.stringify(next)===JSON.stringify(prev) ? prev : next;
           });
-          setValidation({key:cartKey,status:'ready',error:''});
+          setValidation({key:resolvedKey,status:'ready',error:''});
         } else throw new Error('INVALID_CART_RESPONSE');
       }
     } catch {
+      lastValidatedKeyRef.current = '';
       if (number === requestNumber.current) setValidation({key:cartKey,status:'error',error:'Chưa thể xác thực giỏ hàng. Giữ nguyên sản phẩm; vui lòng thử lại.'});
     }
-  }, [cart, cartKey, isLoaded]);
+  }, [cartKey, isLoaded]);
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- network synchronization after hydration/cart changes, including pending state
-  useEffect(() => { void revalidateCart(); }, [revalidateCart]);
+  // Only auto-revalidate on /cart and /checkout to avoid firing POST /api/cart/revalidate on every storefront page.
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- network synchronization on cart/checkout routes
+  useEffect(() => {
+    if (!isCartOrCheckoutRoute || !isLoaded || cartRef.current.length === 0) return;
+    if (lastValidatedKeyRef.current === cartKey) return;
+    void revalidateCart();
+  }, [isCartOrCheckoutRoute, isLoaded, cartKey, revalidateCart]);
   const checkoutReady = isLoaded && cart.length > 0 && validation.key===cartKey && validation.status==='ready' && cart.every(i=>i.available===true);
   const validationError = validation.key===cartKey ? validation.error : '';
 

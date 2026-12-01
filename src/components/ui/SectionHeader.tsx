@@ -65,7 +65,7 @@ export function SectionHeader({
           </h2>
 
           {slug && (
-            <Link
+            <Link prefetch={false}
               href={resolvedHref}
               className="lg:hidden min-h-11 inline-flex items-center px-2 -mr-1 rounded-lg text-white hover:text-yellow-300 font-bold text-[12px] shrink-0 whitespace-nowrap transition focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-hidden"
             >
@@ -81,7 +81,7 @@ export function SectionHeader({
               const label = typeof link === "string" ? link : link.label;
               const href = typeof link === "string" ? resolvedHref : link.href;
               return (
-                <Link
+                <Link prefetch={false}
                   key={i}
                   href={href}
                   className="min-h-11 inline-flex items-center hover:bg-white hover:text-slate-900 bg-white/15 backdrop-blur-md border border-white/20 text-white px-3 py-1.5 rounded-pill transition duration-200 motion-reduce:transition-none text-[11px] md:text-[12px] font-semibold tracking-wide shadow-2xs shrink-0 whitespace-nowrap focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-hidden"
@@ -90,7 +90,7 @@ export function SectionHeader({
                 </Link>
               );
             })}
-            <Link
+            <Link prefetch={false}
               href={resolvedHref}
               className="hidden lg:inline-flex min-h-11 items-center px-2 rounded-lg text-white hover:text-yellow-300 font-bold ml-1 text-[12px] xl:text-[13px] transition group shrink-0 whitespace-nowrap focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-hidden"
             >
@@ -138,7 +138,7 @@ export function SectionHeader({
           {React.isValidElement(action) ? (
             action
           ) : typeof action === "object" && "href" in action && "label" in action ? (
-            <Link
+            <Link prefetch={false}
               href={action.href}
               className="min-h-11 inline-flex items-center px-1.5 -mr-1.5 rounded-lg text-[12px] md:text-[13px] font-semibold text-brand-primary hover:text-brand-primary-hover group transition-colors focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:outline-hidden"
             >
