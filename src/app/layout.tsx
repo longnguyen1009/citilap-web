@@ -2,7 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { businessProfile } from "@/config/business-profile";
 import {
-  formatSeoTitleString,
+  DEFAULT_HOMEPAGE_SEO_TITLE,
+  formatHomepageTitleString,
   cleanSeoDescription,
   generateOrganizationJsonLd,
   generateLocalBusinessesJsonLd,
@@ -18,7 +19,7 @@ export const viewport: Viewport = {
 
 const baseMetadata: Metadata = {
   title: {
-    default: `${businessProfile.brandName} — Laptop Gaming, Văn Phòng, Workstation & MacBook Chính Hãng`,
+    default: DEFAULT_HOMEPAGE_SEO_TITLE,
     template: `%s | ${businessProfile.brandName}`,
   },
   description: `CitiLap chuyên Laptop Gaming, Văn Phòng, Workstation & MacBook chính hãng, LikeNew tuyển chọn tại Hà Nội & Bắc Ninh. Bảo hành minh bạch, 1 đổi 1 trong 7 ngày.`,
@@ -82,9 +83,9 @@ const baseMetadata: Metadata = {
 export async function generateMetadata(): Promise<Metadata> {
   const { getStorefrontSettings } = await import('@/server/services/storefront-cms.service');
   const settings = await getStorefrontSettings();
-  const defaultTitle = formatSeoTitleString(
+  const defaultTitle = formatHomepageTitleString(
     settings?.defaultSeoTitle,
-    `${businessProfile.brandName} - ${businessProfile.traditionalMotto}`
+    DEFAULT_HOMEPAGE_SEO_TITLE
   );
   const defaultDescription = cleanSeoDescription(
     settings?.defaultSeoDescription,

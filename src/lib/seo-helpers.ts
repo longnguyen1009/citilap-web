@@ -51,6 +51,36 @@ export function formatSeoTitleString(
   return `${base} | ${businessProfile.brandName}`;
 }
 
+export const DEFAULT_HOMEPAGE_SEO_TITLE =
+  `${businessProfile.brandName}: Mua Laptop Gaming, Văn Phòng, Đồ Họa & MacBook`;
+
+const BARE_BRAND_TITLE_RE = /^(?:citilap(?:\.vn)?|citi\s*lap|citilapvn)$/i;
+
+/**
+ * Ensures the homepage title is never collapsed to a bare brand name like "CitiLap"
+ * (e.g. if CMS settings store only the store name), while preserving rich custom titles.
+ */
+export function formatHomepageTitleString(
+  rawTitle?: string | null,
+  fallback = DEFAULT_HOMEPAGE_SEO_TITLE
+): string {
+  const formatted = formatSeoTitleString(rawTitle, fallback);
+  const stripped = formatted.replace(TRAILING_BRAND_SUFFIX_RE, "").trim();
+  if (!stripped || BARE_BRAND_TITLE_RE.test(stripped) || stripped.length < 20) {
+    return fallback;
+  }
+  return formatted;
+}
+
+export function formatHomepageTitle(
+  rawTitle?: string | null,
+  fallback = DEFAULT_HOMEPAGE_SEO_TITLE
+): { absolute: string } {
+  return {
+    absolute: formatHomepageTitleString(rawTitle, fallback),
+  };
+}
+
 /**
  * Returns Next.js Metadata title object with `absolute` so parent layout `title.template`
  * never appends a duplicate "| CitiLap" suffix.
@@ -353,8 +383,12 @@ export function extractFaqsFromHtml(
  */
 export function generateOrganizationJsonLd() {
   const hanoi = businessProfile.locations.find((l) => l.id === "hanoi")!;
+  const activeLocations = businessProfile.locations.filter(
+    (loc) => loc.status === "ACTIVE"
+  );
   const sameAs = [
     businessProfile.socialProfiles.facebook,
+    businessProfile.socialProfiles.shopee,
     businessProfile.socialProfiles.tiktok,
     businessProfile.socialProfiles.youtube,
     businessProfile.socialProfiles.zalo,
@@ -369,14 +403,33 @@ export function generateOrganizationJsonLd() {
     taxID: "01D8053589",
     alternateName: businessProfile.alternateNames,
     url: businessProfile.canonicalSiteUrl,
-    logo: `${businessProfile.canonicalSiteUrl}${businessProfile.logoAsset}`,
+    logo: {
+      "@type": "ImageObject",
+      "@id": `${businessProfile.canonicalSiteUrl}/#logo`,
+      url: `${businessProfile.canonicalSiteUrl}${businessProfile.logoAsset}`,
+      contentUrl: `${businessProfile.canonicalSiteUrl}${businessProfile.logoAsset}`,
+      width: 900,
+      height: 900,
+      caption: businessProfile.brandName,
+    },
     image: `${businessProfile.canonicalSiteUrl}${businessProfile.bannerAsset}`,
     slogan: businessProfile.traditionalMotto,
     description: `${businessProfile.primaryTagline}. Chuyên ${businessProfile.productFocus}. Thành lập từ ${businessProfile.founded}.`,
     telephone: businessProfile.telHref.replace("tel:", ""),
     email: businessProfile.email,
     foundingDate: "2024-07",
+    areaServed: {
+      "@type": "Country",
+      name: "VN",
+    },
     sameAs,
+    ...(activeLocations.length > 0
+      ? {
+          department: activeLocations.map((loc) => ({
+            "@id": `${businessProfile.canonicalSiteUrl}/#store-${loc.id}`,
+          })),
+        }
+      : {}),
     address: {
       "@type": "PostalAddress",
       streetAddress: hanoi.streetAddress,

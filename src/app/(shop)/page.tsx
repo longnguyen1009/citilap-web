@@ -1,8 +1,9 @@
 import { Suspense } from "react";
 import { businessProfile } from "@/config/business-profile";
 import {
-  formatSeoTitle,
-  formatSeoTitleString,
+  DEFAULT_HOMEPAGE_SEO_TITLE,
+  formatHomepageTitle,
+  formatHomepageTitleString,
   cleanSeoDescription,
   serializeJsonLd,
 } from '@/lib/seo-helpers';
@@ -52,8 +53,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const rawTitle =
     home?.seo.title ||
     settings?.defaultSeoTitle ||
-    `${businessProfile.brandName} - Laptop Gaming, Văn Phòng, Đồ Họa & Phụ Kiện`;
-  const titleString = formatSeoTitleString(rawTitle);
+    DEFAULT_HOMEPAGE_SEO_TITLE;
+  const titleString = formatHomepageTitleString(rawTitle);
   const description = cleanSeoDescription(
     home?.seo.description || settings?.defaultSeoDescription,
     `Cửa hàng chuyên Laptop Gaming, Ultrabook văn phòng, Máy trạm đồ họa và máy Like New tuyển chọn kỹ lưỡng tại Hà Nội & Bắc Ninh. ${businessProfile.traditionalMotto}.`
@@ -63,7 +64,7 @@ export async function generateMetadata(): Promise<Metadata> {
     `${businessProfile.canonicalSiteUrl}${businessProfile.bannerAsset}`;
 
   return {
-    title: formatSeoTitle(rawTitle),
+    title: formatHomepageTitle(rawTitle),
     description,
     alternates: { canonical: `${businessProfile.canonicalSiteUrl}` },
     openGraph: {

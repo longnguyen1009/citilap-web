@@ -308,7 +308,7 @@ export default function CategoryCatalog({
 
   // Shared server-rendered filter options JSX (zero duplicate IDs, reused by PC sidebar + SP/tablet drawer)
   const filterPanelContent = (
-    <div className="space-y-2.5" data-filter-inflow="true">
+    <div className="space-y-2.5" data-filter-inflow="true" data-nosnippet>
       {/* 1. Nút Sẵn hàng */}
       <Link prefetch={false}
         href={toggle("inStock", "1", false)}
@@ -773,7 +773,7 @@ export default function CategoryCatalog({
         <div className="min-w-0 space-y-3 sm:space-y-4">
           {/* Active Summary Bar (Ngoài drawer) */}
           {chips.length > 0 && (
-            <nav aria-label="Bộ lọc đang áp dụng" className="flex flex-wrap items-center justify-between gap-2 rounded-xl md:rounded-2xl border border-blue-200 bg-gradient-to-r from-blue-50/90 to-indigo-50/60 px-3 py-2 shadow-xs">
+            <nav aria-label="Bộ lọc đang áp dụng" data-nosnippet className="flex flex-wrap items-center justify-between gap-2 rounded-xl md:rounded-2xl border border-blue-200 bg-gradient-to-r from-blue-50/90 to-indigo-50/60 px-3 py-2 shadow-xs">
               <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                 <span className="text-xs font-black text-blue-950 flex items-center gap-1.5 shrink-0">
                   <SlidersHorizontal size={13} className="text-blue-700" aria-hidden="true" />
@@ -806,7 +806,7 @@ export default function CategoryCatalog({
 
           {/* Product Listing Grid, GET Search Form & Sorting Bar */}
           <section aria-label="Kết quả sản phẩm" className="min-w-0 space-y-3 sm:space-y-4">
-            <div className="flex flex-col gap-2.5 bg-white p-2.5 sm:px-4 sm:py-3 rounded-xl md:rounded-2xl border border-slate-200/90 shadow-xs">
+            <div data-nosnippet className="flex flex-col gap-2.5 bg-white p-2.5 sm:px-4 sm:py-3 rounded-xl md:rounded-2xl border border-slate-200/90 shadow-xs">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <p role="status" className="hidden sm:block text-xs sm:text-sm text-slate-600">
                   Hiển thị <strong className="font-bold text-slate-900">{result.products.length}</strong> / <strong className="font-bold text-slate-900">{result.totalCount}</strong> sản phẩm

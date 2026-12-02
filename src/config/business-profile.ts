@@ -67,6 +67,7 @@ export interface BusinessProfile {
     facebook: string;
     tiktok: string;
     youtube?: string;
+    shopee?: string;
     zalo: string;
     zaloPhone: string;
   };
@@ -111,7 +112,9 @@ export const businessProfile: BusinessProfile = {
   socialProfiles: {
     facebook: "https://www.facebook.com/citilap",
     tiktok: "https://www.tiktok.com/@citilapvn",
-    youtube: "https://www.youtube.com/@thinkview/videos",
+    // Chỉ khai báo kênh YouTube chính chủ của CitiLap (không dùng kênh bên thứ 3 để tránh nhiễu Entity trên Google)
+    youtube: undefined,
+    shopee: "https://shopee.vn/citilapvn",
     zalo: "https://zalo.me/0899188186",
     zaloPhone: "0899188186",
   },

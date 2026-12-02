@@ -3014,7 +3014,8 @@ const worker = {
         orgSchema['@type'] === 'Organization' &&
         orgSchema.name === 'CitiLap' &&
         orgSchema.url === 'https://citilap.vn' &&
-        orgSchema.logo.includes('/brand/brand-logo-original.jpg') &&
+        typeof orgSchema.logo === 'object' &&
+        orgSchema.logo.url.includes('/brand/citilap-mark.png') &&
         orgSchema.telephone === '+84899188186' &&
         Array.isArray(orgSchema.sameAs) &&
         orgSchema.sameAs.length >= 2;
