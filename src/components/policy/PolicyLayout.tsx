@@ -12,6 +12,7 @@ import {
   CreditCard,
   MessageSquareWarning,
   Headphones,
+  Scale,
 } from "lucide-react";
 import { businessProfile } from "@/config/business-profile";
 import { getStorefrontSettings } from "@/server/services/storefront-cms.service";
@@ -29,6 +30,12 @@ export const policyNavItems: PolicyNavItem[] = [
     href: "/chinh-sach-bao-mat",
     title: "Chính sách bảo mật thông tin",
     icon: Lock,
+  },
+  {
+    slug: "quyen-va-nghia-vu",
+    href: "/quyen-va-nghia-vu",
+    title: "Quyền và nghĩa vụ của các bên",
+    icon: Scale,
   },
   {
     slug: "giai-quyet-khieu-nai",

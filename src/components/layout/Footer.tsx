@@ -270,6 +270,7 @@ export default function Footer({
             {(() => {
               const mandatoryPolicyLinks = [
                 { label: 'Chính sách bảo mật', href: '/chinh-sach-bao-mat' },
+                { label: 'Quyền và nghĩa vụ của các bên', href: '/quyen-va-nghia-vu' },
                 { label: 'Tiếp nhận & giải quyết khiếu nại', href: '/giai-quyet-khieu-nai' },
                 { label: 'Chính sách giá', href: '/chinh-sach-gia' },
                 { label: 'Chính sách thanh toán', href: '/chinh-sach-thanh-toan' },
