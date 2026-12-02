@@ -41,6 +41,7 @@ import {
   getCachedPricingContext,
   getCachedProductReviews,
   getCachedRelatedProducts,
+  getCachedProductConfigSiblings,
   getCachedHomepageCatalog,
 } from "@/server/services/storefront-cms.service";
 import { resolveProductFaqs } from "@/lib/product-faqs";
@@ -189,6 +190,45 @@ export default async function ProductDetailPage({
   if (!product) {
     notFound();
   }
+
+  const rawLinkedConfigs = await getCachedProductConfigSiblings(product.id);
+  const shortConditionBadgeMap: Record<string, string> = {
+    NEW: "New 100%",
+    OUTLET: "Outlet",
+    LIKE_NEW: "LikeNew",
+    USED: "Cũ đẹp",
+    REFURBISHED: "Refurbished",
+    LIQUIDATION: "Thanh lý",
+  };
+  const linkedConfigs = rawLinkedConfigs.map((item) => {
+    const lp = calculateEffectivePrice(
+      item.price,
+      item.originalPrice,
+      item.isFlashSale,
+      true,
+      pricingContext,
+      evaluatedAt,
+      {
+        productId: item.productId,
+        variantId: item.primaryVariantId || undefined,
+        isVariant: Boolean(item.primaryVariantId),
+        variantOriginalPrice: item.primaryVariantId ? item.originalPrice : null,
+      }
+    );
+    const condMeta = resolveConditionMeta(item.condition, item.name);
+    return {
+      productId: item.productId,
+      href: item.href,
+      label: item.label,
+      conditionCode: condMeta.code,
+      conditionBadge: shortConditionBadgeMap[condMeta.code] || condMeta.label,
+      price: lp.effectivePrice,
+      originalPrice: lp.compareAtPrice,
+      isFlashSale: lp.isOnSale && lp.campaign !== null,
+      inStock: item.inStock,
+      isCurrent: item.isCurrent,
+    };
+  });
 
   const category = navigation?.categories.find(c => c.id === product.categoryId);
   // Breadcrumb gọn: chỉ hiện tối đa 2 cấp danh mục (vd: Laptop Gaming > Lenovo Gaming > Tên sản phẩm)
@@ -645,6 +685,7 @@ export default async function ProductDetailPage({
           basePrice={displayPrice}
           baseOriginalPrice={displayOriginalPrice}
           variants={heroVariants}
+          linkedConfigs={linkedConfigs}
           selectedSku={skuParam}
           colors={heroColors}
           warranties={heroWarranties}

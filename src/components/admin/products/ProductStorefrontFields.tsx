@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Plus, Trash2, ArrowUp, Gift, PackagePlus, Settings } from 'lucide-react';
 import type { ProductDocument } from '@/contracts/cms/product-studio';
 import { DEFAULT_GIFT_BUNDLES, DEFAULT_ACCESSORY_BUNDLES, type GiftBundlePreset, type AccessoryBundlePreset } from '@/contracts/cms/settings';
+import ProductConfigGroupPicker from './ProductConfigGroupPicker';
 
 export default function ProductStorefrontFields({
   document: d,
@@ -103,6 +104,9 @@ export default function ProductStorefrontFields({
 
   return (
     <div className="space-y-6">
+      {/* 0. LIÊN KẾT NHÓM CẤU HÌNH & DÒNG MÁY */}
+      <ProductConfigGroupPicker productId={productId} />
+
       {/* 1. QUÀ TẶNG */}
       <section className="space-y-3" aria-label="Quà tặng sản phẩm">
         <div className="flex flex-wrap items-center justify-between gap-2">

@@ -72,6 +72,19 @@ export interface HeroWarrantyItem {
   isDefault?: boolean;
 }
 
+export interface HeroLinkedConfigItem {
+  productId: string;
+  href: string;
+  label: string;
+  conditionCode: string;
+  conditionBadge: string;
+  price: number;
+  originalPrice?: number | null;
+  isFlashSale?: boolean;
+  inStock: boolean;
+  isCurrent: boolean;
+}
+
 export interface HeroKeySpecItem {
   key: string;
   label: string;
@@ -93,6 +106,7 @@ export interface ProductHeroSectionProps {
   basePrice: number;
   baseOriginalPrice?: number | null;
   variants: HeroVariantItem[];
+  linkedConfigs?: HeroLinkedConfigItem[];
   selectedSku?: string;
   colors?: HeroColorItem[];
   warranties?: HeroWarrantyItem[];
@@ -120,6 +134,7 @@ export default function ProductHeroSection({
   basePrice,
   baseOriginalPrice,
   variants,
+  linkedConfigs = [],
   selectedSku,
   colors = [],
   warranties = [],
@@ -148,6 +163,13 @@ export default function ProductHeroSection({
   const [selectedVariant, setSelectedVariant] = useState<HeroVariantItem | null>(initialVariant);
   const [showAllVariants, setShowAllVariants] = useState(false);
   const hiddenVariantCount = variants.filter((item, index) => index >= 6 && item.id !== selectedVariant?.id).length;
+  const visibleLinkedConfigs = (() => {
+    if (linkedConfigs.length <= 9) return linkedConfigs;
+    const currentIdx = linkedConfigs.findIndex((item) => item.isCurrent);
+    if (currentIdx < 0) return linkedConfigs.slice(0, 9);
+    const start = Math.max(0, Math.min(currentIdx - 4, linkedConfigs.length - 9));
+    return linkedConfigs.slice(start, start + 9);
+  })();
   const selectedProductName = selectedVariant?.productName || productName;
 
   // 2. Color state
@@ -482,12 +504,108 @@ export default function ProductHeroSection({
             </div>
           </div>
 
-          {/* 3. CHỌN CẤU HÌNH (luôn hiện, kể cả chỉ 1 cấu hình — mặc định chọn sẵn) */}
-          {variants.length > 0 && (
+          {/* 3A. CÁC CẤU HÌNH LIÊN KẾT CÙNG DÒNG (TỐI ĐA 9 TÙY CHỌN GẦN NHẤT, KHÔNG TIÊU ĐỀ) */}
+          {visibleLinkedConfigs.length > 1 && (
+            <section aria-label="Chọn cấu hình cùng dòng">
+              <div id="product-linked-config-options" className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {visibleLinkedConfigs.map((item) => {
+                  const condBadgeClass =
+                    item.conditionCode === "NEW"
+                      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                      : item.conditionCode === "LIKE_NEW"
+                      ? "bg-amber-50 text-amber-800 border-amber-200"
+                      : "bg-slate-100 text-slate-700 border-slate-200";
+                  const cardClass = `relative min-w-0 min-h-[76px] overflow-hidden text-center px-2.5 py-2 rounded-lg border transition-colors flex flex-col justify-between gap-1.5 select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 ${
+                    item.isCurrent
+                      ? item.isFlashSale
+                        ? "border-rose-600 bg-rose-50/80 text-rose-950 ring-1 ring-rose-600"
+                        : "border-blue-600 bg-blue-50/70 text-blue-950 ring-1 ring-blue-600"
+                      : item.inStock
+                      ? "border-slate-200 bg-white hover:border-blue-400 hover:bg-slate-50/70 text-slate-800"
+                      : "border-slate-200 bg-slate-50/80 text-slate-600 opacity-70 hover:opacity-95"
+                  }`;
+
+                  const cardBody = (
+                    <>
+                      {/* Corner checkmark badge (active card) */}
+                      {item.isCurrent && (
+                        <span
+                          aria-hidden="true"
+                          className={`pointer-events-none absolute top-0 right-0 h-5 w-5 ${
+                            item.isFlashSale ? "text-rose-600" : "text-blue-600"
+                          }`}
+                        >
+                          <svg viewBox="0 0 20 20" className="h-5 w-5 fill-current">
+                            <path d="M0 0h20v20z" />
+                          </svg>
+                          <Check className="absolute top-[2px] right-[2px] h-2.5 w-2.5 text-white stroke-[3.2]" />
+                        </span>
+                      )}
+
+                      {/* Top row: Condition badge + optional Flash Sale badge */}
+                      <div className="flex flex-wrap items-center justify-center gap-1 pr-2">
+                        <span className={`inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-bold border leading-none ${condBadgeClass}`}>
+                          {item.conditionBadge}
+                        </span>
+                        {item.isFlashSale && (
+                          <span className="inline-flex items-center gap-0.5 rounded bg-rose-600 px-1 py-0.5 text-[9px] font-black text-white leading-none">
+                            <Flame aria-hidden="true" className="h-2.5 w-2.5" />
+                            SALE
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Concise configuration label */}
+                      <span
+                        className={`text-[11.5px] sm:text-xs font-bold leading-snug break-words line-clamp-3 ${
+                          item.isCurrent ? "text-blue-950" : "text-slate-800"
+                        }`}
+                      >
+                        {item.label}
+                      </span>
+
+                      {/* Price & stock status */}
+                      <div className="flex flex-wrap items-baseline justify-center gap-x-1.5 gap-y-0.5">
+                        <span className="text-xs font-extrabold text-rose-600 tabular-nums">
+                          {item.price > 0 ? `${item.price.toLocaleString("vi-VN")}₫` : "Liên hệ"}
+                        </span>
+                        {!item.inStock && (
+                          <span className="rounded bg-slate-200 px-1 py-0.5 text-[9px] font-bold text-slate-600 leading-none">
+                            Hết hàng
+                          </span>
+                        )}
+                      </div>
+                    </>
+                  );
+
+                  if (item.isCurrent) {
+                    return (
+                      <div key={item.productId} aria-current="page" className={cardClass}>
+                        {cardBody}
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <Link
+                      key={item.productId}
+                      href={item.href}
+                      className={cardClass}
+                    >
+                      {cardBody}
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+
+          {/* 3B. CHỌN CẤU HÌNH NỘI BỘ (ẩn nếu chỉ 1 variant và đã có khối cấu hình liên kết) */}
+          {variants.length > 0 && (linkedConfigs.length <= 1 || variants.length > 1) && (
             <section aria-label="Chọn cấu hình" className="space-y-2 sm:space-y-2.5">
               <div className="flex items-center justify-between">
                 <h2 className="text-xs sm:text-sm font-bold text-slate-900">
-                  Chọn cấu hình
+                  {linkedConfigs.length > 1 ? "Tùy chọn phiên bản" : "Chọn cấu hình"}
                 </h2>
               </div>
 

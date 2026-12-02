@@ -35,6 +35,7 @@ model Brand {
   seoDescription String?
   status      String    @default("ACTIVE") // ACTIVE, INACTIVE
   products    Product[]
+  configGroups ProductConfigGroup[]
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   deletedAt   DateTime?
@@ -125,12 +126,14 @@ model Product {
   inventoryBalances InventoryBalance[]
   inventoryTransactions InventoryTransaction[]
   inventoryReservations InventoryReservation[]
+  configGroupMembers    ProductConfigGroupMember[]
   createdAt      DateTime         @default(now())
   updatedAt      DateTime         @updatedAt
   deletedAt      DateTime?
 
   @@index([categoryId])
   @@index([brandId])
+  @@index([series])
   @@index([status])
   @@index([condition])
   @@index([price])
@@ -762,5 +765,35 @@ model PromotionCampaignItem {
   @@index([campaignId])
   @@index([productId])
   @@index([variantId])
+}
+
+model ProductConfigGroup {
+  id          String                     @id @default(cuid())
+  name        String
+  slug        String                     @unique
+  brandId     String?
+  brand       Brand?                     @relation(fields: [brandId], references: [id], onDelete: SetNull)
+  description String?
+  sortOrder   Int                        @default(0)
+  members     ProductConfigGroupMember[]
+  createdAt   DateTime                   @default(now())
+  updatedAt   DateTime                   @updatedAt
+
+  @@index([brandId])
+  @@index([sortOrder])
+}
+
+model ProductConfigGroupMember {
+  groupId     String
+  group       ProductConfigGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  productId   String
+  product     Product            @relation(fields: [productId], references: [id], onDelete: Cascade)
+  customLabel String?
+  sortOrder   Int                @default(0)
+  createdAt   DateTime           @default(now())
+
+  @@id([groupId, productId])
+  @@index([productId])
+  @@index([groupId, sortOrder])
 }
 

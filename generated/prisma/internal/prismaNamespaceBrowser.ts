@@ -91,7 +91,9 @@ export const ModelName = {
   LandingPageStudio: 'LandingPageStudio',
   LandingPageRevision: 'LandingPageRevision',
   PromotionCampaign: 'PromotionCampaign',
-  PromotionCampaignItem: 'PromotionCampaignItem'
+  PromotionCampaignItem: 'PromotionCampaignItem',
+  ProductConfigGroup: 'ProductConfigGroup',
+  ProductConfigGroupMember: 'ProductConfigGroupMember'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -769,6 +771,31 @@ export const PromotionCampaignItemScalarFieldEnum = {
 } as const
 
 export type PromotionCampaignItemScalarFieldEnum = (typeof PromotionCampaignItemScalarFieldEnum)[keyof typeof PromotionCampaignItemScalarFieldEnum]
+
+
+export const ProductConfigGroupScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  slug: 'slug',
+  brandId: 'brandId',
+  description: 'description',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProductConfigGroupScalarFieldEnum = (typeof ProductConfigGroupScalarFieldEnum)[keyof typeof ProductConfigGroupScalarFieldEnum]
+
+
+export const ProductConfigGroupMemberScalarFieldEnum = {
+  groupId: 'groupId',
+  productId: 'productId',
+  customLabel: 'customLabel',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt'
+} as const
+
+export type ProductConfigGroupMemberScalarFieldEnum = (typeof ProductConfigGroupMemberScalarFieldEnum)[keyof typeof ProductConfigGroupMemberScalarFieldEnum]
 
 
 export const SortOrder = {

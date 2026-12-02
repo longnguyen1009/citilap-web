@@ -243,3 +243,13 @@ export type PromotionCampaign = Prisma.PromotionCampaignModel
  * 
  */
 export type PromotionCampaignItem = Prisma.PromotionCampaignItemModel
+/**
+ * Model ProductConfigGroup
+ * 
+ */
+export type ProductConfigGroup = Prisma.ProductConfigGroupModel
+/**
+ * Model ProductConfigGroupMember
+ * 
+ */
+export type ProductConfigGroupMember = Prisma.ProductConfigGroupMemberModel

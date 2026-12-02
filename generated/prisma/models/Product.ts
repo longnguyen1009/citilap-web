@@ -617,6 +617,7 @@ export type ProductWhereInput = {
   inventoryBalances?: Prisma.InventoryBalanceListRelationFilter
   inventoryTransactions?: Prisma.InventoryTransactionListRelationFilter
   inventoryReservations?: Prisma.InventoryReservationListRelationFilter
+  configGroupMembers?: Prisma.ProductConfigGroupMemberListRelationFilter
 }
 
 export type ProductOrderByWithRelationInput = {
@@ -682,6 +683,7 @@ export type ProductOrderByWithRelationInput = {
   inventoryBalances?: Prisma.InventoryBalanceOrderByRelationAggregateInput
   inventoryTransactions?: Prisma.InventoryTransactionOrderByRelationAggregateInput
   inventoryReservations?: Prisma.InventoryReservationOrderByRelationAggregateInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberOrderByRelationAggregateInput
 }
 
 export type ProductWhereUniqueInput = Prisma.AtLeast<{
@@ -750,6 +752,7 @@ export type ProductWhereUniqueInput = Prisma.AtLeast<{
   inventoryBalances?: Prisma.InventoryBalanceListRelationFilter
   inventoryTransactions?: Prisma.InventoryTransactionListRelationFilter
   inventoryReservations?: Prisma.InventoryReservationListRelationFilter
+  configGroupMembers?: Prisma.ProductConfigGroupMemberListRelationFilter
 }, "id" | "slug">
 
 export type ProductOrderByWithAggregationInput = {
@@ -925,6 +928,7 @@ export type ProductCreateInput = {
   inventoryBalances?: Prisma.InventoryBalanceCreateNestedManyWithoutProductInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutProductInput
   inventoryReservations?: Prisma.InventoryReservationCreateNestedManyWithoutProductInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateInput = {
@@ -988,6 +992,7 @@ export type ProductUncheckedCreateInput = {
   inventoryBalances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutProductInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutProductInput
   inventoryReservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutProductInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductUpdateInput = {
@@ -1051,6 +1056,7 @@ export type ProductUpdateInput = {
   inventoryBalances?: Prisma.InventoryBalanceUpdateManyWithoutProductNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutProductNestedInput
   inventoryReservations?: Prisma.InventoryReservationUpdateManyWithoutProductNestedInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateInput = {
@@ -1114,6 +1120,7 @@ export type ProductUncheckedUpdateInput = {
   inventoryBalances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutProductNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutProductNestedInput
   inventoryReservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutProductNestedInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateManyInput = {
@@ -1725,6 +1732,20 @@ export type ProductUpdateOneRequiredWithoutCampaignItemsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProductUpdateToOneWithWhereWithoutCampaignItemsInput, Prisma.ProductUpdateWithoutCampaignItemsInput>, Prisma.ProductUncheckedUpdateWithoutCampaignItemsInput>
 }
 
+export type ProductCreateNestedOneWithoutConfigGroupMembersInput = {
+  create?: Prisma.XOR<Prisma.ProductCreateWithoutConfigGroupMembersInput, Prisma.ProductUncheckedCreateWithoutConfigGroupMembersInput>
+  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutConfigGroupMembersInput
+  connect?: Prisma.ProductWhereUniqueInput
+}
+
+export type ProductUpdateOneRequiredWithoutConfigGroupMembersNestedInput = {
+  create?: Prisma.XOR<Prisma.ProductCreateWithoutConfigGroupMembersInput, Prisma.ProductUncheckedCreateWithoutConfigGroupMembersInput>
+  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutConfigGroupMembersInput
+  upsert?: Prisma.ProductUpsertWithoutConfigGroupMembersInput
+  connect?: Prisma.ProductWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProductUpdateToOneWithWhereWithoutConfigGroupMembersInput, Prisma.ProductUpdateWithoutConfigGroupMembersInput>, Prisma.ProductUncheckedUpdateWithoutConfigGroupMembersInput>
+}
+
 export type ProductCreateWithoutBrandRelInput = {
   id?: string
   name: string
@@ -1785,6 +1806,7 @@ export type ProductCreateWithoutBrandRelInput = {
   inventoryBalances?: Prisma.InventoryBalanceCreateNestedManyWithoutProductInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutProductInput
   inventoryReservations?: Prisma.InventoryReservationCreateNestedManyWithoutProductInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutBrandRelInput = {
@@ -1847,6 +1869,7 @@ export type ProductUncheckedCreateWithoutBrandRelInput = {
   inventoryBalances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutProductInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutProductInput
   inventoryReservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutProductInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutBrandRelInput = {
@@ -1989,6 +2012,7 @@ export type ProductCreateWithoutCategoryInput = {
   inventoryBalances?: Prisma.InventoryBalanceCreateNestedManyWithoutProductInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutProductInput
   inventoryReservations?: Prisma.InventoryReservationCreateNestedManyWithoutProductInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutCategoryInput = {
@@ -2051,6 +2075,7 @@ export type ProductUncheckedCreateWithoutCategoryInput = {
   inventoryBalances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutProductInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutProductInput
   inventoryReservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutProductInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutCategoryInput = {
@@ -2138,6 +2163,7 @@ export type ProductCreateWithoutVariantsInput = {
   inventoryBalances?: Prisma.InventoryBalanceCreateNestedManyWithoutProductInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutProductInput
   inventoryReservations?: Prisma.InventoryReservationCreateNestedManyWithoutProductInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutVariantsInput = {
@@ -2200,6 +2226,7 @@ export type ProductUncheckedCreateWithoutVariantsInput = {
   inventoryBalances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutProductInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutProductInput
   inventoryReservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutProductInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutVariantsInput = {
@@ -2278,6 +2305,7 @@ export type ProductUpdateWithoutVariantsInput = {
   inventoryBalances?: Prisma.InventoryBalanceUpdateManyWithoutProductNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutProductNestedInput
   inventoryReservations?: Prisma.InventoryReservationUpdateManyWithoutProductNestedInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutVariantsInput = {
@@ -2340,6 +2368,7 @@ export type ProductUncheckedUpdateWithoutVariantsInput = {
   inventoryBalances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutProductNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutProductNestedInput
   inventoryReservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutProductNestedInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutProductImagesInput = {
@@ -2402,6 +2431,7 @@ export type ProductCreateWithoutProductImagesInput = {
   inventoryBalances?: Prisma.InventoryBalanceCreateNestedManyWithoutProductInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutProductInput
   inventoryReservations?: Prisma.InventoryReservationCreateNestedManyWithoutProductInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutProductImagesInput = {
@@ -2464,6 +2494,7 @@ export type ProductUncheckedCreateWithoutProductImagesInput = {
   inventoryBalances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutProductInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutProductInput
   inventoryReservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutProductInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutProductImagesInput = {
@@ -2542,6 +2573,7 @@ export type ProductUpdateWithoutProductImagesInput = {
   inventoryBalances?: Prisma.InventoryBalanceUpdateManyWithoutProductNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutProductNestedInput
   inventoryReservations?: Prisma.InventoryReservationUpdateManyWithoutProductNestedInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutProductImagesInput = {
@@ -2604,6 +2636,7 @@ export type ProductUncheckedUpdateWithoutProductImagesInput = {
   inventoryBalances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutProductNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutProductNestedInput
   inventoryReservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutProductNestedInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutEditLogsInput = {
@@ -2666,6 +2699,7 @@ export type ProductCreateWithoutEditLogsInput = {
   inventoryBalances?: Prisma.InventoryBalanceCreateNestedManyWithoutProductInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutProductInput
   inventoryReservations?: Prisma.InventoryReservationCreateNestedManyWithoutProductInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutEditLogsInput = {
@@ -2728,6 +2762,7 @@ export type ProductUncheckedCreateWithoutEditLogsInput = {
   inventoryBalances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutProductInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutProductInput
   inventoryReservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutProductInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutEditLogsInput = {
@@ -2806,6 +2841,7 @@ export type ProductUpdateWithoutEditLogsInput = {
   inventoryBalances?: Prisma.InventoryBalanceUpdateManyWithoutProductNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutProductNestedInput
   inventoryReservations?: Prisma.InventoryReservationUpdateManyWithoutProductNestedInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutEditLogsInput = {
@@ -2868,6 +2904,7 @@ export type ProductUncheckedUpdateWithoutEditLogsInput = {
   inventoryBalances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutProductNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutProductNestedInput
   inventoryReservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutProductNestedInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutVersionsInput = {
@@ -2930,6 +2967,7 @@ export type ProductCreateWithoutVersionsInput = {
   inventoryBalances?: Prisma.InventoryBalanceCreateNestedManyWithoutProductInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutProductInput
   inventoryReservations?: Prisma.InventoryReservationCreateNestedManyWithoutProductInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutVersionsInput = {
@@ -2992,6 +3030,7 @@ export type ProductUncheckedCreateWithoutVersionsInput = {
   inventoryBalances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutProductInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutProductInput
   inventoryReservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutProductInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutVersionsInput = {
@@ -3070,6 +3109,7 @@ export type ProductUpdateWithoutVersionsInput = {
   inventoryBalances?: Prisma.InventoryBalanceUpdateManyWithoutProductNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutProductNestedInput
   inventoryReservations?: Prisma.InventoryReservationUpdateManyWithoutProductNestedInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutVersionsInput = {
@@ -3132,6 +3172,7 @@ export type ProductUncheckedUpdateWithoutVersionsInput = {
   inventoryBalances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutProductNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutProductNestedInput
   inventoryReservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutProductNestedInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutOrderItemsInput = {
@@ -3194,6 +3235,7 @@ export type ProductCreateWithoutOrderItemsInput = {
   inventoryBalances?: Prisma.InventoryBalanceCreateNestedManyWithoutProductInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutProductInput
   inventoryReservations?: Prisma.InventoryReservationCreateNestedManyWithoutProductInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutOrderItemsInput = {
@@ -3256,6 +3298,7 @@ export type ProductUncheckedCreateWithoutOrderItemsInput = {
   inventoryBalances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutProductInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutProductInput
   inventoryReservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutProductInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutOrderItemsInput = {
@@ -3334,6 +3377,7 @@ export type ProductUpdateWithoutOrderItemsInput = {
   inventoryBalances?: Prisma.InventoryBalanceUpdateManyWithoutProductNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutProductNestedInput
   inventoryReservations?: Prisma.InventoryReservationUpdateManyWithoutProductNestedInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutOrderItemsInput = {
@@ -3396,6 +3440,7 @@ export type ProductUncheckedUpdateWithoutOrderItemsInput = {
   inventoryBalances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutProductNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutProductNestedInput
   inventoryReservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutProductNestedInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutSerialUnitsInput = {
@@ -3458,6 +3503,7 @@ export type ProductCreateWithoutSerialUnitsInput = {
   inventoryBalances?: Prisma.InventoryBalanceCreateNestedManyWithoutProductInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutProductInput
   inventoryReservations?: Prisma.InventoryReservationCreateNestedManyWithoutProductInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutSerialUnitsInput = {
@@ -3520,6 +3566,7 @@ export type ProductUncheckedCreateWithoutSerialUnitsInput = {
   inventoryBalances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutProductInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutProductInput
   inventoryReservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutProductInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutSerialUnitsInput = {
@@ -3598,6 +3645,7 @@ export type ProductUpdateWithoutSerialUnitsInput = {
   inventoryBalances?: Prisma.InventoryBalanceUpdateManyWithoutProductNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutProductNestedInput
   inventoryReservations?: Prisma.InventoryReservationUpdateManyWithoutProductNestedInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutSerialUnitsInput = {
@@ -3660,6 +3708,7 @@ export type ProductUncheckedUpdateWithoutSerialUnitsInput = {
   inventoryBalances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutProductNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutProductNestedInput
   inventoryReservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutProductNestedInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutInventoryBalancesInput = {
@@ -3722,6 +3771,7 @@ export type ProductCreateWithoutInventoryBalancesInput = {
   serialUnits?: Prisma.SerialUnitCreateNestedManyWithoutProductInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutProductInput
   inventoryReservations?: Prisma.InventoryReservationCreateNestedManyWithoutProductInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutInventoryBalancesInput = {
@@ -3784,6 +3834,7 @@ export type ProductUncheckedCreateWithoutInventoryBalancesInput = {
   serialUnits?: Prisma.SerialUnitUncheckedCreateNestedManyWithoutProductInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutProductInput
   inventoryReservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutProductInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutInventoryBalancesInput = {
@@ -3862,6 +3913,7 @@ export type ProductUpdateWithoutInventoryBalancesInput = {
   serialUnits?: Prisma.SerialUnitUpdateManyWithoutProductNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutProductNestedInput
   inventoryReservations?: Prisma.InventoryReservationUpdateManyWithoutProductNestedInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutInventoryBalancesInput = {
@@ -3924,6 +3976,7 @@ export type ProductUncheckedUpdateWithoutInventoryBalancesInput = {
   serialUnits?: Prisma.SerialUnitUncheckedUpdateManyWithoutProductNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutProductNestedInput
   inventoryReservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutProductNestedInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutInventoryTransactionsInput = {
@@ -3986,6 +4039,7 @@ export type ProductCreateWithoutInventoryTransactionsInput = {
   serialUnits?: Prisma.SerialUnitCreateNestedManyWithoutProductInput
   inventoryBalances?: Prisma.InventoryBalanceCreateNestedManyWithoutProductInput
   inventoryReservations?: Prisma.InventoryReservationCreateNestedManyWithoutProductInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutInventoryTransactionsInput = {
@@ -4048,6 +4102,7 @@ export type ProductUncheckedCreateWithoutInventoryTransactionsInput = {
   serialUnits?: Prisma.SerialUnitUncheckedCreateNestedManyWithoutProductInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutProductInput
   inventoryReservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutProductInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutInventoryTransactionsInput = {
@@ -4126,6 +4181,7 @@ export type ProductUpdateWithoutInventoryTransactionsInput = {
   serialUnits?: Prisma.SerialUnitUpdateManyWithoutProductNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUpdateManyWithoutProductNestedInput
   inventoryReservations?: Prisma.InventoryReservationUpdateManyWithoutProductNestedInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutInventoryTransactionsInput = {
@@ -4188,6 +4244,7 @@ export type ProductUncheckedUpdateWithoutInventoryTransactionsInput = {
   serialUnits?: Prisma.SerialUnitUncheckedUpdateManyWithoutProductNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutProductNestedInput
   inventoryReservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutProductNestedInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutInventoryReservationsInput = {
@@ -4250,6 +4307,7 @@ export type ProductCreateWithoutInventoryReservationsInput = {
   serialUnits?: Prisma.SerialUnitCreateNestedManyWithoutProductInput
   inventoryBalances?: Prisma.InventoryBalanceCreateNestedManyWithoutProductInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutProductInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutInventoryReservationsInput = {
@@ -4312,6 +4370,7 @@ export type ProductUncheckedCreateWithoutInventoryReservationsInput = {
   serialUnits?: Prisma.SerialUnitUncheckedCreateNestedManyWithoutProductInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutProductInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutProductInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutInventoryReservationsInput = {
@@ -4390,6 +4449,7 @@ export type ProductUpdateWithoutInventoryReservationsInput = {
   serialUnits?: Prisma.SerialUnitUpdateManyWithoutProductNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUpdateManyWithoutProductNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutProductNestedInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutInventoryReservationsInput = {
@@ -4452,6 +4512,7 @@ export type ProductUncheckedUpdateWithoutInventoryReservationsInput = {
   serialUnits?: Prisma.SerialUnitUncheckedUpdateManyWithoutProductNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutProductNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutProductNestedInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutStudioInput = {
@@ -4514,6 +4575,7 @@ export type ProductCreateWithoutStudioInput = {
   inventoryBalances?: Prisma.InventoryBalanceCreateNestedManyWithoutProductInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutProductInput
   inventoryReservations?: Prisma.InventoryReservationCreateNestedManyWithoutProductInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutStudioInput = {
@@ -4576,6 +4638,7 @@ export type ProductUncheckedCreateWithoutStudioInput = {
   inventoryBalances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutProductInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutProductInput
   inventoryReservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutProductInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutStudioInput = {
@@ -4654,6 +4717,7 @@ export type ProductUpdateWithoutStudioInput = {
   inventoryBalances?: Prisma.InventoryBalanceUpdateManyWithoutProductNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutProductNestedInput
   inventoryReservations?: Prisma.InventoryReservationUpdateManyWithoutProductNestedInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutStudioInput = {
@@ -4716,6 +4780,7 @@ export type ProductUncheckedUpdateWithoutStudioInput = {
   inventoryBalances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutProductNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutProductNestedInput
   inventoryReservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutProductNestedInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutCampaignItemsInput = {
@@ -4778,6 +4843,7 @@ export type ProductCreateWithoutCampaignItemsInput = {
   inventoryBalances?: Prisma.InventoryBalanceCreateNestedManyWithoutProductInput
   inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutProductInput
   inventoryReservations?: Prisma.InventoryReservationCreateNestedManyWithoutProductInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutCampaignItemsInput = {
@@ -4840,6 +4906,7 @@ export type ProductUncheckedCreateWithoutCampaignItemsInput = {
   inventoryBalances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutProductInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutProductInput
   inventoryReservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutProductInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutCampaignItemsInput = {
@@ -4918,6 +4985,7 @@ export type ProductUpdateWithoutCampaignItemsInput = {
   inventoryBalances?: Prisma.InventoryBalanceUpdateManyWithoutProductNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutProductNestedInput
   inventoryReservations?: Prisma.InventoryReservationUpdateManyWithoutProductNestedInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutCampaignItemsInput = {
@@ -4976,6 +5044,275 @@ export type ProductUncheckedUpdateWithoutCampaignItemsInput = {
   editLogs?: Prisma.ProductEditLogUncheckedUpdateManyWithoutProductNestedInput
   versions?: Prisma.ProductVersionUncheckedUpdateManyWithoutProductNestedInput
   orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutProductNestedInput
+  serialUnits?: Prisma.SerialUnitUncheckedUpdateManyWithoutProductNestedInput
+  inventoryBalances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutProductNestedInput
+  inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutProductNestedInput
+  inventoryReservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutProductNestedInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUncheckedUpdateManyWithoutProductNestedInput
+}
+
+export type ProductCreateWithoutConfigGroupMembersInput = {
+  id?: string
+  name: string
+  slug: string
+  description: string
+  shortDescription?: string | null
+  contentHtml?: string | null
+  brand?: string | null
+  model?: string | null
+  series?: string | null
+  warranty?: string | null
+  condition?: string
+  origin?: string | null
+  seoTitle?: string | null
+  seoDescription?: string | null
+  canonicalSlug?: string | null
+  isFeatured?: boolean
+  isNewArrival?: boolean
+  isFlashSale?: boolean
+  isBestSeller?: boolean
+  allowBackorder?: boolean
+  minOrderQty?: number
+  maxOrderQty?: number | null
+  lowestPrice30d?: number | null
+  publishAt?: Date | string | null
+  unpublishAt?: Date | string | null
+  price: number
+  originalPrice?: number | null
+  images?: string
+  stock?: number
+  status?: string
+  cpu?: string | null
+  cpuSeries?: string | null
+  gpu?: string | null
+  gpuSeries?: string | null
+  ram?: string | null
+  ramGb?: number | null
+  storage?: string | null
+  storageGb?: number | null
+  display?: string | null
+  screenSize?: number | null
+  refreshRate?: number | null
+  specs?: string | null
+  tags?: string | null
+  inventoryType?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  studio?: Prisma.ProductStudioCreateNestedOneWithoutProductInput
+  brandRel?: Prisma.BrandCreateNestedOneWithoutProductsInput
+  category: Prisma.CategoryCreateNestedOneWithoutProductsInput
+  variants?: Prisma.ProductVariantCreateNestedManyWithoutProductInput
+  productImages?: Prisma.ProductImageCreateNestedManyWithoutProductInput
+  editLogs?: Prisma.ProductEditLogCreateNestedManyWithoutProductInput
+  versions?: Prisma.ProductVersionCreateNestedManyWithoutProductInput
+  orderItems?: Prisma.OrderItemCreateNestedManyWithoutProductInput
+  campaignItems?: Prisma.PromotionCampaignItemCreateNestedManyWithoutProductInput
+  serialUnits?: Prisma.SerialUnitCreateNestedManyWithoutProductInput
+  inventoryBalances?: Prisma.InventoryBalanceCreateNestedManyWithoutProductInput
+  inventoryTransactions?: Prisma.InventoryTransactionCreateNestedManyWithoutProductInput
+  inventoryReservations?: Prisma.InventoryReservationCreateNestedManyWithoutProductInput
+}
+
+export type ProductUncheckedCreateWithoutConfigGroupMembersInput = {
+  id?: string
+  name: string
+  slug: string
+  description: string
+  shortDescription?: string | null
+  contentHtml?: string | null
+  brand?: string | null
+  brandId?: string | null
+  model?: string | null
+  series?: string | null
+  warranty?: string | null
+  condition?: string
+  origin?: string | null
+  seoTitle?: string | null
+  seoDescription?: string | null
+  canonicalSlug?: string | null
+  isFeatured?: boolean
+  isNewArrival?: boolean
+  isFlashSale?: boolean
+  isBestSeller?: boolean
+  allowBackorder?: boolean
+  minOrderQty?: number
+  maxOrderQty?: number | null
+  lowestPrice30d?: number | null
+  publishAt?: Date | string | null
+  unpublishAt?: Date | string | null
+  price: number
+  originalPrice?: number | null
+  images?: string
+  stock?: number
+  status?: string
+  cpu?: string | null
+  cpuSeries?: string | null
+  gpu?: string | null
+  gpuSeries?: string | null
+  ram?: string | null
+  ramGb?: number | null
+  storage?: string | null
+  storageGb?: number | null
+  display?: string | null
+  screenSize?: number | null
+  refreshRate?: number | null
+  specs?: string | null
+  tags?: string | null
+  categoryId: string
+  inventoryType?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  studio?: Prisma.ProductStudioUncheckedCreateNestedOneWithoutProductInput
+  variants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutProductInput
+  productImages?: Prisma.ProductImageUncheckedCreateNestedManyWithoutProductInput
+  editLogs?: Prisma.ProductEditLogUncheckedCreateNestedManyWithoutProductInput
+  versions?: Prisma.ProductVersionUncheckedCreateNestedManyWithoutProductInput
+  orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutProductInput
+  campaignItems?: Prisma.PromotionCampaignItemUncheckedCreateNestedManyWithoutProductInput
+  serialUnits?: Prisma.SerialUnitUncheckedCreateNestedManyWithoutProductInput
+  inventoryBalances?: Prisma.InventoryBalanceUncheckedCreateNestedManyWithoutProductInput
+  inventoryTransactions?: Prisma.InventoryTransactionUncheckedCreateNestedManyWithoutProductInput
+  inventoryReservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutProductInput
+}
+
+export type ProductCreateOrConnectWithoutConfigGroupMembersInput = {
+  where: Prisma.ProductWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProductCreateWithoutConfigGroupMembersInput, Prisma.ProductUncheckedCreateWithoutConfigGroupMembersInput>
+}
+
+export type ProductUpsertWithoutConfigGroupMembersInput = {
+  update: Prisma.XOR<Prisma.ProductUpdateWithoutConfigGroupMembersInput, Prisma.ProductUncheckedUpdateWithoutConfigGroupMembersInput>
+  create: Prisma.XOR<Prisma.ProductCreateWithoutConfigGroupMembersInput, Prisma.ProductUncheckedCreateWithoutConfigGroupMembersInput>
+  where?: Prisma.ProductWhereInput
+}
+
+export type ProductUpdateToOneWithWhereWithoutConfigGroupMembersInput = {
+  where?: Prisma.ProductWhereInput
+  data: Prisma.XOR<Prisma.ProductUpdateWithoutConfigGroupMembersInput, Prisma.ProductUncheckedUpdateWithoutConfigGroupMembersInput>
+}
+
+export type ProductUpdateWithoutConfigGroupMembersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contentHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  series?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warranty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  condition?: Prisma.StringFieldUpdateOperationsInput | string
+  origin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  seoTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  seoDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  canonicalSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isNewArrival?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isFlashSale?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isBestSeller?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowBackorder?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minOrderQty?: Prisma.IntFieldUpdateOperationsInput | number
+  maxOrderQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lowestPrice30d?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  publishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  unpublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  price?: Prisma.IntFieldUpdateOperationsInput | number
+  originalPrice?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  images?: Prisma.StringFieldUpdateOperationsInput | string
+  stock?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  cpu?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cpuSeries?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gpu?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gpuSeries?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ramGb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storageGb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  display?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  screenSize?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  refreshRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  specs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  inventoryType?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  studio?: Prisma.ProductStudioUpdateOneWithoutProductNestedInput
+  brandRel?: Prisma.BrandUpdateOneWithoutProductsNestedInput
+  category?: Prisma.CategoryUpdateOneRequiredWithoutProductsNestedInput
+  variants?: Prisma.ProductVariantUpdateManyWithoutProductNestedInput
+  productImages?: Prisma.ProductImageUpdateManyWithoutProductNestedInput
+  editLogs?: Prisma.ProductEditLogUpdateManyWithoutProductNestedInput
+  versions?: Prisma.ProductVersionUpdateManyWithoutProductNestedInput
+  orderItems?: Prisma.OrderItemUpdateManyWithoutProductNestedInput
+  campaignItems?: Prisma.PromotionCampaignItemUpdateManyWithoutProductNestedInput
+  serialUnits?: Prisma.SerialUnitUpdateManyWithoutProductNestedInput
+  inventoryBalances?: Prisma.InventoryBalanceUpdateManyWithoutProductNestedInput
+  inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutProductNestedInput
+  inventoryReservations?: Prisma.InventoryReservationUpdateManyWithoutProductNestedInput
+}
+
+export type ProductUncheckedUpdateWithoutConfigGroupMembersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  shortDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contentHtml?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brand?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  brandId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  model?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  series?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  warranty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  condition?: Prisma.StringFieldUpdateOperationsInput | string
+  origin?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  seoTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  seoDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  canonicalSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isNewArrival?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isFlashSale?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isBestSeller?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  allowBackorder?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  minOrderQty?: Prisma.IntFieldUpdateOperationsInput | number
+  maxOrderQty?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  lowestPrice30d?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  publishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  unpublishAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  price?: Prisma.IntFieldUpdateOperationsInput | number
+  originalPrice?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  images?: Prisma.StringFieldUpdateOperationsInput | string
+  stock?: Prisma.IntFieldUpdateOperationsInput | number
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  cpu?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cpuSeries?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gpu?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gpuSeries?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ram?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  ramGb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  storage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storageGb?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  display?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  screenSize?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  refreshRate?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  specs?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  tags?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  inventoryType?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  studio?: Prisma.ProductStudioUncheckedUpdateOneWithoutProductNestedInput
+  variants?: Prisma.ProductVariantUncheckedUpdateManyWithoutProductNestedInput
+  productImages?: Prisma.ProductImageUncheckedUpdateManyWithoutProductNestedInput
+  editLogs?: Prisma.ProductEditLogUncheckedUpdateManyWithoutProductNestedInput
+  versions?: Prisma.ProductVersionUncheckedUpdateManyWithoutProductNestedInput
+  orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutProductNestedInput
+  campaignItems?: Prisma.PromotionCampaignItemUncheckedUpdateManyWithoutProductNestedInput
   serialUnits?: Prisma.SerialUnitUncheckedUpdateManyWithoutProductNestedInput
   inventoryBalances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutProductNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutProductNestedInput
@@ -5093,6 +5430,7 @@ export type ProductUpdateWithoutBrandRelInput = {
   inventoryBalances?: Prisma.InventoryBalanceUpdateManyWithoutProductNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutProductNestedInput
   inventoryReservations?: Prisma.InventoryReservationUpdateManyWithoutProductNestedInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutBrandRelInput = {
@@ -5155,6 +5493,7 @@ export type ProductUncheckedUpdateWithoutBrandRelInput = {
   inventoryBalances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutProductNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutProductNestedInput
   inventoryReservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutProductNestedInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateManyWithoutBrandRelInput = {
@@ -5319,6 +5658,7 @@ export type ProductUpdateWithoutCategoryInput = {
   inventoryBalances?: Prisma.InventoryBalanceUpdateManyWithoutProductNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUpdateManyWithoutProductNestedInput
   inventoryReservations?: Prisma.InventoryReservationUpdateManyWithoutProductNestedInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutCategoryInput = {
@@ -5381,6 +5721,7 @@ export type ProductUncheckedUpdateWithoutCategoryInput = {
   inventoryBalances?: Prisma.InventoryBalanceUncheckedUpdateManyWithoutProductNestedInput
   inventoryTransactions?: Prisma.InventoryTransactionUncheckedUpdateManyWithoutProductNestedInput
   inventoryReservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutProductNestedInput
+  configGroupMembers?: Prisma.ProductConfigGroupMemberUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateManyWithoutCategoryInput = {
@@ -5450,6 +5791,7 @@ export type ProductCountOutputType = {
   inventoryBalances: number
   inventoryTransactions: number
   inventoryReservations: number
+  configGroupMembers: number
 }
 
 export type ProductCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -5463,6 +5805,7 @@ export type ProductCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   inventoryBalances?: boolean | ProductCountOutputTypeCountInventoryBalancesArgs
   inventoryTransactions?: boolean | ProductCountOutputTypeCountInventoryTransactionsArgs
   inventoryReservations?: boolean | ProductCountOutputTypeCountInventoryReservationsArgs
+  configGroupMembers?: boolean | ProductCountOutputTypeCountConfigGroupMembersArgs
 }
 
 /**
@@ -5545,6 +5888,13 @@ export type ProductCountOutputTypeCountInventoryReservationsArgs<ExtArgs extends
   where?: Prisma.InventoryReservationWhereInput
 }
 
+/**
+ * ProductCountOutputType without action
+ */
+export type ProductCountOutputTypeCountConfigGroupMembersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ProductConfigGroupMemberWhereInput
+}
+
 
 export type ProductSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -5609,6 +5959,7 @@ export type ProductSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   inventoryBalances?: boolean | Prisma.Product$inventoryBalancesArgs<ExtArgs>
   inventoryTransactions?: boolean | Prisma.Product$inventoryTransactionsArgs<ExtArgs>
   inventoryReservations?: boolean | Prisma.Product$inventoryReservationsArgs<ExtArgs>
+  configGroupMembers?: boolean | Prisma.Product$configGroupMembersArgs<ExtArgs>
   _count?: boolean | Prisma.ProductCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["product"]>
 
@@ -5787,6 +6138,7 @@ export type ProductInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   inventoryBalances?: boolean | Prisma.Product$inventoryBalancesArgs<ExtArgs>
   inventoryTransactions?: boolean | Prisma.Product$inventoryTransactionsArgs<ExtArgs>
   inventoryReservations?: boolean | Prisma.Product$inventoryReservationsArgs<ExtArgs>
+  configGroupMembers?: boolean | Prisma.Product$configGroupMembersArgs<ExtArgs>
   _count?: boolean | Prisma.ProductCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProductIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -5814,6 +6166,7 @@ export type $ProductPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     inventoryBalances: Prisma.$InventoryBalancePayload<ExtArgs>[]
     inventoryTransactions: Prisma.$InventoryTransactionPayload<ExtArgs>[]
     inventoryReservations: Prisma.$InventoryReservationPayload<ExtArgs>[]
+    configGroupMembers: Prisma.$ProductConfigGroupMemberPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -6272,6 +6625,7 @@ export interface Prisma__ProductClient<T, Null = never, ExtArgs extends runtime.
   inventoryBalances<T extends Prisma.Product$inventoryBalancesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$inventoryBalancesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryBalancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   inventoryTransactions<T extends Prisma.Product$inventoryTransactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$inventoryTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   inventoryReservations<T extends Prisma.Product$inventoryReservationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$inventoryReservationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryReservationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  configGroupMembers<T extends Prisma.Product$configGroupMembersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$configGroupMembersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductConfigGroupMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -7024,6 +7378,30 @@ export type Product$inventoryReservationsArgs<ExtArgs extends runtime.Types.Exte
   take?: number
   skip?: number
   distinct?: Prisma.InventoryReservationScalarFieldEnum | Prisma.InventoryReservationScalarFieldEnum[]
+}
+
+/**
+ * Product.configGroupMembers
+ */
+export type Product$configGroupMembersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductConfigGroupMember
+   */
+  select?: Prisma.ProductConfigGroupMemberSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductConfigGroupMember
+   */
+  omit?: Prisma.ProductConfigGroupMemberOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductConfigGroupMemberInclude<ExtArgs> | null
+  where?: Prisma.ProductConfigGroupMemberWhereInput
+  orderBy?: Prisma.ProductConfigGroupMemberOrderByWithRelationInput | Prisma.ProductConfigGroupMemberOrderByWithRelationInput[]
+  cursor?: Prisma.ProductConfigGroupMemberWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ProductConfigGroupMemberScalarFieldEnum | Prisma.ProductConfigGroupMemberScalarFieldEnum[]
 }
 
 /**

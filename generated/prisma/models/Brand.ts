@@ -231,6 +231,7 @@ export type BrandWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Brand"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"Brand"> | Date | string | null
   products?: Prisma.ProductListRelationFilter
+  configGroups?: Prisma.ProductConfigGroupListRelationFilter
 }
 
 export type BrandOrderByWithRelationInput = {
@@ -246,6 +247,7 @@ export type BrandOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   deletedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   products?: Prisma.ProductOrderByRelationAggregateInput
+  configGroups?: Prisma.ProductConfigGroupOrderByRelationAggregateInput
 }
 
 export type BrandWhereUniqueInput = Prisma.AtLeast<{
@@ -264,6 +266,7 @@ export type BrandWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Brand"> | Date | string
   deletedAt?: Prisma.DateTimeNullableFilter<"Brand"> | Date | string | null
   products?: Prisma.ProductListRelationFilter
+  configGroups?: Prisma.ProductConfigGroupListRelationFilter
 }, "id" | "name" | "slug">
 
 export type BrandOrderByWithAggregationInput = {
@@ -313,6 +316,7 @@ export type BrandCreateInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   products?: Prisma.ProductCreateNestedManyWithoutBrandRelInput
+  configGroups?: Prisma.ProductConfigGroupCreateNestedManyWithoutBrandInput
 }
 
 export type BrandUncheckedCreateInput = {
@@ -328,6 +332,7 @@ export type BrandUncheckedCreateInput = {
   updatedAt?: Date | string
   deletedAt?: Date | string | null
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutBrandRelInput
+  configGroups?: Prisma.ProductConfigGroupUncheckedCreateNestedManyWithoutBrandInput
 }
 
 export type BrandUpdateInput = {
@@ -343,6 +348,7 @@ export type BrandUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   products?: Prisma.ProductUpdateManyWithoutBrandRelNestedInput
+  configGroups?: Prisma.ProductConfigGroupUpdateManyWithoutBrandNestedInput
 }
 
 export type BrandUncheckedUpdateInput = {
@@ -358,6 +364,7 @@ export type BrandUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   products?: Prisma.ProductUncheckedUpdateManyWithoutBrandRelNestedInput
+  configGroups?: Prisma.ProductConfigGroupUncheckedUpdateManyWithoutBrandNestedInput
 }
 
 export type BrandCreateManyInput = {
@@ -469,6 +476,22 @@ export type BrandUpdateOneWithoutProductsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.BrandUpdateToOneWithWhereWithoutProductsInput, Prisma.BrandUpdateWithoutProductsInput>, Prisma.BrandUncheckedUpdateWithoutProductsInput>
 }
 
+export type BrandCreateNestedOneWithoutConfigGroupsInput = {
+  create?: Prisma.XOR<Prisma.BrandCreateWithoutConfigGroupsInput, Prisma.BrandUncheckedCreateWithoutConfigGroupsInput>
+  connectOrCreate?: Prisma.BrandCreateOrConnectWithoutConfigGroupsInput
+  connect?: Prisma.BrandWhereUniqueInput
+}
+
+export type BrandUpdateOneWithoutConfigGroupsNestedInput = {
+  create?: Prisma.XOR<Prisma.BrandCreateWithoutConfigGroupsInput, Prisma.BrandUncheckedCreateWithoutConfigGroupsInput>
+  connectOrCreate?: Prisma.BrandCreateOrConnectWithoutConfigGroupsInput
+  upsert?: Prisma.BrandUpsertWithoutConfigGroupsInput
+  disconnect?: Prisma.BrandWhereInput | boolean
+  delete?: Prisma.BrandWhereInput | boolean
+  connect?: Prisma.BrandWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BrandUpdateToOneWithWhereWithoutConfigGroupsInput, Prisma.BrandUpdateWithoutConfigGroupsInput>, Prisma.BrandUncheckedUpdateWithoutConfigGroupsInput>
+}
+
 export type BrandCreateWithoutProductsInput = {
   id?: string
   name: string
@@ -481,6 +504,7 @@ export type BrandCreateWithoutProductsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  configGroups?: Prisma.ProductConfigGroupCreateNestedManyWithoutBrandInput
 }
 
 export type BrandUncheckedCreateWithoutProductsInput = {
@@ -495,6 +519,7 @@ export type BrandUncheckedCreateWithoutProductsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   deletedAt?: Date | string | null
+  configGroups?: Prisma.ProductConfigGroupUncheckedCreateNestedManyWithoutBrandInput
 }
 
 export type BrandCreateOrConnectWithoutProductsInput = {
@@ -525,6 +550,7 @@ export type BrandUpdateWithoutProductsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  configGroups?: Prisma.ProductConfigGroupUpdateManyWithoutBrandNestedInput
 }
 
 export type BrandUncheckedUpdateWithoutProductsInput = {
@@ -539,6 +565,83 @@ export type BrandUncheckedUpdateWithoutProductsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  configGroups?: Prisma.ProductConfigGroupUncheckedUpdateManyWithoutBrandNestedInput
+}
+
+export type BrandCreateWithoutConfigGroupsInput = {
+  id?: string
+  name: string
+  slug: string
+  logo?: string | null
+  description?: string | null
+  seoTitle?: string | null
+  seoDescription?: string | null
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  products?: Prisma.ProductCreateNestedManyWithoutBrandRelInput
+}
+
+export type BrandUncheckedCreateWithoutConfigGroupsInput = {
+  id?: string
+  name: string
+  slug: string
+  logo?: string | null
+  description?: string | null
+  seoTitle?: string | null
+  seoDescription?: string | null
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deletedAt?: Date | string | null
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutBrandRelInput
+}
+
+export type BrandCreateOrConnectWithoutConfigGroupsInput = {
+  where: Prisma.BrandWhereUniqueInput
+  create: Prisma.XOR<Prisma.BrandCreateWithoutConfigGroupsInput, Prisma.BrandUncheckedCreateWithoutConfigGroupsInput>
+}
+
+export type BrandUpsertWithoutConfigGroupsInput = {
+  update: Prisma.XOR<Prisma.BrandUpdateWithoutConfigGroupsInput, Prisma.BrandUncheckedUpdateWithoutConfigGroupsInput>
+  create: Prisma.XOR<Prisma.BrandCreateWithoutConfigGroupsInput, Prisma.BrandUncheckedCreateWithoutConfigGroupsInput>
+  where?: Prisma.BrandWhereInput
+}
+
+export type BrandUpdateToOneWithWhereWithoutConfigGroupsInput = {
+  where?: Prisma.BrandWhereInput
+  data: Prisma.XOR<Prisma.BrandUpdateWithoutConfigGroupsInput, Prisma.BrandUncheckedUpdateWithoutConfigGroupsInput>
+}
+
+export type BrandUpdateWithoutConfigGroupsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  seoTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  seoDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  products?: Prisma.ProductUpdateManyWithoutBrandRelNestedInput
+}
+
+export type BrandUncheckedUpdateWithoutConfigGroupsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  logo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  seoTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  seoDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  products?: Prisma.ProductUncheckedUpdateManyWithoutBrandRelNestedInput
 }
 
 
@@ -548,10 +651,12 @@ export type BrandUncheckedUpdateWithoutProductsInput = {
 
 export type BrandCountOutputType = {
   products: number
+  configGroups: number
 }
 
 export type BrandCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   products?: boolean | BrandCountOutputTypeCountProductsArgs
+  configGroups?: boolean | BrandCountOutputTypeCountConfigGroupsArgs
 }
 
 /**
@@ -571,6 +676,13 @@ export type BrandCountOutputTypeCountProductsArgs<ExtArgs extends runtime.Types.
   where?: Prisma.ProductWhereInput
 }
 
+/**
+ * BrandCountOutputType without action
+ */
+export type BrandCountOutputTypeCountConfigGroupsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ProductConfigGroupWhereInput
+}
+
 
 export type BrandSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -585,6 +697,7 @@ export type BrandSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   updatedAt?: boolean
   deletedAt?: boolean
   products?: boolean | Prisma.Brand$productsArgs<ExtArgs>
+  configGroups?: boolean | Prisma.Brand$configGroupsArgs<ExtArgs>
   _count?: boolean | Prisma.BrandCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["brand"]>
 
@@ -633,6 +746,7 @@ export type BrandSelectScalar = {
 export type BrandOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "logo" | "description" | "seoTitle" | "seoDescription" | "status" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["brand"]>
 export type BrandInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   products?: boolean | Prisma.Brand$productsArgs<ExtArgs>
+  configGroups?: boolean | Prisma.Brand$configGroupsArgs<ExtArgs>
   _count?: boolean | Prisma.BrandCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type BrandIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -642,6 +756,7 @@ export type $BrandPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   name: "Brand"
   objects: {
     products: Prisma.$ProductPayload<ExtArgs>[]
+    configGroups: Prisma.$ProductConfigGroupPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1050,6 +1165,7 @@ readonly fields: BrandFieldRefs;
 export interface Prisma__BrandClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   products<T extends Prisma.Brand$productsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Brand$productsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  configGroups<T extends Prisma.Brand$configGroupsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Brand$configGroupsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductConfigGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1502,6 +1618,30 @@ export type Brand$productsArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.ProductScalarFieldEnum | Prisma.ProductScalarFieldEnum[]
+}
+
+/**
+ * Brand.configGroups
+ */
+export type Brand$configGroupsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductConfigGroup
+   */
+  select?: Prisma.ProductConfigGroupSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductConfigGroup
+   */
+  omit?: Prisma.ProductConfigGroupOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductConfigGroupInclude<ExtArgs> | null
+  where?: Prisma.ProductConfigGroupWhereInput
+  orderBy?: Prisma.ProductConfigGroupOrderByWithRelationInput | Prisma.ProductConfigGroupOrderByWithRelationInput[]
+  cursor?: Prisma.ProductConfigGroupWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ProductConfigGroupScalarFieldEnum | Prisma.ProductConfigGroupScalarFieldEnum[]
 }
 
 /**

@@ -445,6 +445,13 @@ export const getCachedRelatedProducts = cache(async (
   });
 });
 
+export const getCachedProductConfigSiblings = cache(async (productId: string) => {
+  return cachedJson(`public-config-siblings:${productId}`, PUBLIC_CMS_TTL_SECONDS, async () => {
+    const { getLinkedConfigProductsForStorefront } = await import('@/server/services/product-config-group.service');
+    return getLinkedConfigProductsForStorefront((await mediaEnvironment()).DB, productId);
+  });
+});
+
 export const getCachedInspections = cache(async (productId: string, variantId: string | null) => {
   return cachedJson(`public-inspections:${productId}:${variantId || ''}`, PUBLIC_CMS_TTL_SECONDS, async () => {
     const { publicInspections } = await import('@/server/services/inspection.service');

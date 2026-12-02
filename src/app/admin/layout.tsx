@@ -9,6 +9,7 @@ import {
   Mail,
   Users,
   Package,
+  Layers,
   FolderTree,
   Images,
   Tag,
@@ -67,6 +68,7 @@ const navGroups: NavGroup[] = [
     groupName: "Sản phẩm & Kho",
     items: [
       { name: "Sản phẩm", href: "/admin/products", icon: Package, keywords: "laptop máy tính product" },
+      { name: "Nhóm cấu hình", href: "/admin/product-groups", icon: Layers, keywords: "nhóm cấu hình liên kết model series variant" },
       { name: "Kho & Kiểm định", href: "/admin/inventory", icon: Boxes, keywords: "tồn kho serial imei kiểm định warehouse" },
       { name: "Danh mục sản phẩm", href: "/admin/categories", icon: FolderTree, keywords: "category danh mục" },
       { name: "Thương hiệu", href: "/admin/brands", icon: Tag, keywords: "hãng brand" },

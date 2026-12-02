@@ -437,7 +437,9 @@ export const ModelName = {
   LandingPageStudio: 'LandingPageStudio',
   LandingPageRevision: 'LandingPageRevision',
   PromotionCampaign: 'PromotionCampaign',
-  PromotionCampaignItem: 'PromotionCampaignItem'
+  PromotionCampaignItem: 'PromotionCampaignItem',
+  ProductConfigGroup: 'ProductConfigGroup',
+  ProductConfigGroupMember: 'ProductConfigGroupMember'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -453,7 +455,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "brand" | "category" | "product" | "productVariant" | "productImage" | "productEditLog" | "productVersion" | "order" | "orderItem" | "orderEvent" | "orderNote" | "warehouse" | "serialUnit" | "inventoryBalance" | "inventoryTransaction" | "inventoryReservation" | "contactSubmission" | "contactEvent" | "adminNotification" | "rateLimitRecord" | "navigationStudio" | "navigationRevision" | "productStudio" | "productStudioRevision" | "mediaAsset" | "mediaUsage" | "siteSettings" | "siteSettingsRevision" | "postCategory" | "post" | "postStudio" | "postStudioRevision" | "page" | "pageStudio" | "pageStudioRevision" | "landingPage" | "landingPageStudio" | "landingPageRevision" | "promotionCampaign" | "promotionCampaignItem"
+    modelProps: "user" | "brand" | "category" | "product" | "productVariant" | "productImage" | "productEditLog" | "productVersion" | "order" | "orderItem" | "orderEvent" | "orderNote" | "warehouse" | "serialUnit" | "inventoryBalance" | "inventoryTransaction" | "inventoryReservation" | "contactSubmission" | "contactEvent" | "adminNotification" | "rateLimitRecord" | "navigationStudio" | "navigationRevision" | "productStudio" | "productStudioRevision" | "mediaAsset" | "mediaUsage" | "siteSettings" | "siteSettingsRevision" | "postCategory" | "post" | "postStudio" | "postStudioRevision" | "page" | "pageStudio" | "pageStudioRevision" | "landingPage" | "landingPageStudio" | "landingPageRevision" | "promotionCampaign" | "promotionCampaignItem" | "productConfigGroup" | "productConfigGroupMember"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3491,6 +3493,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ProductConfigGroup: {
+      payload: Prisma.$ProductConfigGroupPayload<ExtArgs>
+      fields: Prisma.ProductConfigGroupFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ProductConfigGroupFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductConfigGroupPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ProductConfigGroupFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductConfigGroupPayload>
+        }
+        findFirst: {
+          args: Prisma.ProductConfigGroupFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductConfigGroupPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ProductConfigGroupFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductConfigGroupPayload>
+        }
+        findMany: {
+          args: Prisma.ProductConfigGroupFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductConfigGroupPayload>[]
+        }
+        create: {
+          args: Prisma.ProductConfigGroupCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductConfigGroupPayload>
+        }
+        createMany: {
+          args: Prisma.ProductConfigGroupCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ProductConfigGroupCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductConfigGroupPayload>[]
+        }
+        delete: {
+          args: Prisma.ProductConfigGroupDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductConfigGroupPayload>
+        }
+        update: {
+          args: Prisma.ProductConfigGroupUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductConfigGroupPayload>
+        }
+        deleteMany: {
+          args: Prisma.ProductConfigGroupDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ProductConfigGroupUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProductConfigGroupUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductConfigGroupPayload>[]
+        }
+        upsert: {
+          args: Prisma.ProductConfigGroupUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductConfigGroupPayload>
+        }
+        aggregate: {
+          args: Prisma.ProductConfigGroupAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProductConfigGroup>
+        }
+        groupBy: {
+          args: Prisma.ProductConfigGroupGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProductConfigGroupGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ProductConfigGroupCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProductConfigGroupCountAggregateOutputType> | number
+        }
+      }
+    }
+    ProductConfigGroupMember: {
+      payload: Prisma.$ProductConfigGroupMemberPayload<ExtArgs>
+      fields: Prisma.ProductConfigGroupMemberFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ProductConfigGroupMemberFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductConfigGroupMemberPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ProductConfigGroupMemberFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductConfigGroupMemberPayload>
+        }
+        findFirst: {
+          args: Prisma.ProductConfigGroupMemberFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductConfigGroupMemberPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ProductConfigGroupMemberFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductConfigGroupMemberPayload>
+        }
+        findMany: {
+          args: Prisma.ProductConfigGroupMemberFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductConfigGroupMemberPayload>[]
+        }
+        create: {
+          args: Prisma.ProductConfigGroupMemberCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductConfigGroupMemberPayload>
+        }
+        createMany: {
+          args: Prisma.ProductConfigGroupMemberCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ProductConfigGroupMemberCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductConfigGroupMemberPayload>[]
+        }
+        delete: {
+          args: Prisma.ProductConfigGroupMemberDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductConfigGroupMemberPayload>
+        }
+        update: {
+          args: Prisma.ProductConfigGroupMemberUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductConfigGroupMemberPayload>
+        }
+        deleteMany: {
+          args: Prisma.ProductConfigGroupMemberDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ProductConfigGroupMemberUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ProductConfigGroupMemberUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductConfigGroupMemberPayload>[]
+        }
+        upsert: {
+          args: Prisma.ProductConfigGroupMemberUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ProductConfigGroupMemberPayload>
+        }
+        aggregate: {
+          args: Prisma.ProductConfigGroupMemberAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateProductConfigGroupMember>
+        }
+        groupBy: {
+          args: Prisma.ProductConfigGroupMemberGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProductConfigGroupMemberGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ProductConfigGroupMemberCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ProductConfigGroupMemberCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -4191,6 +4341,31 @@ export const PromotionCampaignItemScalarFieldEnum = {
 export type PromotionCampaignItemScalarFieldEnum = (typeof PromotionCampaignItemScalarFieldEnum)[keyof typeof PromotionCampaignItemScalarFieldEnum]
 
 
+export const ProductConfigGroupScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  slug: 'slug',
+  brandId: 'brandId',
+  description: 'description',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProductConfigGroupScalarFieldEnum = (typeof ProductConfigGroupScalarFieldEnum)[keyof typeof ProductConfigGroupScalarFieldEnum]
+
+
+export const ProductConfigGroupMemberScalarFieldEnum = {
+  groupId: 'groupId',
+  productId: 'productId',
+  customLabel: 'customLabel',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt'
+} as const
+
+export type ProductConfigGroupMemberScalarFieldEnum = (typeof ProductConfigGroupMemberScalarFieldEnum)[keyof typeof ProductConfigGroupMemberScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -4439,6 +4614,8 @@ export type GlobalOmitConfig = {
   landingPageRevision?: Prisma.LandingPageRevisionOmit
   promotionCampaign?: Prisma.PromotionCampaignOmit
   promotionCampaignItem?: Prisma.PromotionCampaignItemOmit
+  productConfigGroup?: Prisma.ProductConfigGroupOmit
+  productConfigGroupMember?: Prisma.ProductConfigGroupMemberOmit
 }
 
 /* Types for Logging */
